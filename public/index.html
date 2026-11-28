@@ -79,17 +79,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .app-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.2px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .app-title span {
       font-weight: 500;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
     }
     .chip-btn {
@@ -98,24 +100,27 @@
       font-size: 12px;
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .add-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--text);
       color: var(--bg-app);
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Orb Nav */
@@ -308,11 +313,11 @@
     /* Hold-to-Breathe + Fortune Blind Box Fusion */
     .ritual-wrap {
       perspective: 1100px;
-      height: 278px;
-      margin-top: 10px;
+      height: 256px;
+      margin-top: 8px;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: manipulation;
+      -webkit-touch-callout: none;
     }
     .ritual-card {
       width: 100%;
@@ -326,6 +331,7 @@
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       border-radius: 20px;
       overflow: hidden;
     }
@@ -338,42 +344,62 @@
       justify-content: center;
       cursor: pointer;
       position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      padding-bottom: 14px;
+    }
+    .ritual-front * {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .breath-orb-stage {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .breath-halo {
       position: absolute;
-      width: 112px;
-      height: 112px;
+      inset: 0;
+      margin: auto;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 184, 140, 0.55), rgba(222, 98, 98, 0.14));
+      background: radial-gradient(circle, rgba(255, 184, 140, 0.52), rgba(222, 98, 98, 0.14));
       transform: scale(1);
-      transition: transform 0.12s linear, opacity 0.2s ease;
-      pointer-events: none;
+      transition: transform 0.1s linear, opacity 0.2s ease;
     }
     .breath-halo.outer {
-      width: 148px;
-      height: 148px;
-      opacity: 0.45;
+      width: 138px;
+      height: 138px;
+      opacity: 0.42;
     }
     .breath-btn-core {
       position: relative;
       z-index: 2;
-      width: 108px;
-      height: 108px;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #FFB88C, #DE6262 65%, #9B2C2C 100%);
-      box-shadow: 0 0 28px rgba(222, 98, 98, 0.45);
+      box-shadow: 0 0 28px rgba(222, 98, 98, 0.48);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 10px;
+      padding: 8px;
       transition: transform 0.2s ease;
     }
     .ritual-front.holding .breath-btn-core { transform: scale(1.08); }
     .breath-progress-track {
       position: absolute;
-      bottom: 20px;
+      bottom: 16px;
       left: 28px;
       right: 28px;
       height: 4px;
@@ -391,10 +417,12 @@
     .breath-hint {
       position: relative;
       z-index: 2;
-      margin-top: 16px;
-      font-size: 13px;
+      margin-top: 8px;
+      font-size: 12.5px;
       color: rgba(255, 255, 255, 0.85);
       font-weight: 500;
+      text-align: center;
+      padding: 0 16px;
     }
     .ritual-back {
       transform: rotateY(180deg);
@@ -923,17 +951,19 @@
 
         <div class="card">
           <div class="card-title">
-            <span>🫧 长按吸气 · 松手抽今日签</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:500;">稳住心态 × 最小行动</span>
+            <span style="white-space:nowrap;">🫧 长按吸气 · 抽今日签</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;">心态 × 行动</span>
           </div>
           <div class="ritual-wrap">
             <div class="ritual-card" id="ritualCard">
               <div class="ritual-face ritual-front" id="breathPad">
-                <div class="breath-halo outer" id="haloOuter"></div>
-                <div class="breath-halo" id="haloInner"></div>
-                <div class="breath-btn-core">
-                  <div style="font-size:15px;font-weight:800;" id="breathCoreText">长按吸气</div>
-                  <div style="font-size:11px;opacity:0.86;margin-top:2px;" id="breathCoreSub">松手解锁今日签</div>
+                <div class="breath-orb-stage">
+                  <div class="breath-halo outer" id="haloOuter"></div>
+                  <div class="breath-halo" id="haloInner"></div>
+                  <div class="breath-btn-core">
+                    <div style="font-size:15px;font-weight:800;" id="breathCoreText">长按吸气</div>
+                    <div style="font-size:11px;opacity:0.86;margin-top:2px;" id="breathCoreSub">松手解锁今日签</div>
+                  </div>
                 </div>
                 <div class="breath-hint" id="breathHint">按住光球慢慢吸气 2 秒，松手呼气抽签</div>
                 <div class="breath-progress-track">
@@ -1326,9 +1356,13 @@
       }
     }
 
-    breathPad.addEventListener('pointerdown', startHold);
-    window.addEventListener('pointerup', endHold);
-    window.addEventListener('pointercancel', endHold);
+    breathPad.addEventListener('contextmenu', e => e.preventDefault());
+    breathPad.addEventListener('selectstart', e => e.preventDefault());
+    breathPad.addEventListener('touchstart', startHold, { passive: false });
+    breathPad.addEventListener('touchend', endHold, { passive: false });
+    breathPad.addEventListener('touchcancel', endHold);
+    breathPad.addEventListener('mousedown', startHold);
+    window.addEventListener('mouseup', endHold);
 
     document.getElementById('retryRitualBtn').addEventListener('click', () => {
       ritualCard.classList.remove('flipped');
