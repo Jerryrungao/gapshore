@@ -796,6 +796,122 @@
       cursor: pointer;
       white-space: nowrap;
     }
+
+    /* Monthly Order Activity Heatmap */
+    .hm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .hm-tabs {
+      display: flex;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .hm-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+      padding: 2px 0;
+    }
+    .hm-tab.active {
+      color: var(--text);
+      font-weight: 800;
+    }
+    .hm-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .hm-scroll::-webkit-scrollbar { display: none; }
+    .hm-grid {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 12px);
+      gap: 3px;
+    }
+    .hm-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3.5px;
+      background: #F0F2F5;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    body.dark .hm-cell { background: #232A38; }
+    .hm-cell:active { transform: scale(1.25); }
+    .hm-cell.l1 { background: #CFE6FF; }
+    .hm-cell.l2 { background: #6DB7FF; }
+    .hm-cell.l3 { background: #0A84FF; }
+    .hm-cell.l4 { background: #004B9A; }
+    body.dark .hm-cell.l1 { background: #1A365D; }
+    body.dark .hm-cell.l2 { background: #2563EB; }
+    body.dark .hm-cell.l3 { background: #3B82F6; }
+    body.dark .hm-cell.l4 { background: #93C5FD; }
+    .hm-cell.today { outline: 1.5px solid #14171F; outline-offset: 1px; }
+    body.dark .hm-cell.today { outline-color: #fff; }
+    .hm-months {
+      display: flex;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      position: relative;
+      height: 16px;
+    }
+    .hm-months span {
+      position: absolute;
+      white-space: nowrap;
+    }
+    .hm-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .hm-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2.5px;
+    }
+    .hm-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 116px;
+      padding: 12px 4px 4px;
+    }
+    .hm-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .hm-bar {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #0A84FF, #6DB7FF);
+      min-height: 4px;
+    }
+    .hm-bar-lbl { font-size: 10.5px; color: var(--muted); }
     body.dark .five-btn { background: rgba(167, 139, 250, 0.18); color: #DDD6FE; }
     .started-badge {
       display: inline-block;
@@ -1451,6 +1567,30 @@
         <div class="section-head">
           <h2>每日行动记录</h2>
           <span>只记录可控的正反馈</span>
+        </div>
+
+        <div class="card">
+          <div class="hm-head">
+            <strong style="font-size:15.5px;">秩序活跃度</strong>
+            <div class="hm-tabs" id="hmTabs">
+              <button class="hm-tab active" data-hm="daily">按日</button>
+              <button class="hm-tab" data-hm="weekly">按周</button>
+              <button class="hm-tab" data-hm="cum">累计</button>
+            </div>
+          </div>
+          <div id="hmBody"></div>
+          <div class="hm-foot">
+            <span id="hmTip">点击任意小方块查看当天记录</span>
+            <div class="hm-legend">
+              <span>少</span>
+              <i style="background:#F0F2F5;"></i>
+              <i style="background:#CFE6FF;"></i>
+              <i style="background:#6DB7FF;"></i>
+              <i style="background:#0A84FF;"></i>
+              <i style="background:#004B9A;"></i>
+              <span>多</span>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -2499,7 +2639,133 @@
           </div>
         `;
       }).join('');
+      renderHeatmap();
     }
+
+    let hmMode = 'daily';
+    document.querySelectorAll('#hmTabs .hm-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('#hmTabs .hm-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        hmMode = t.dataset.hm;
+        renderHeatmap();
+      });
+    });
+
+    function getDayScore(key) {
+      const rec = (actionStore.history || {})[key];
+      if (!rec) return 0;
+      let score = (rec.tasks || []).length + (rec.anchors || []).length + (rec.mission && rec.mission.done ? 1 : 0);
+      if (rec.battery === 'rest' && score === 0) score = 1;
+      return score;
+    }
+
+    function renderHeatmap() {
+      const body = document.getElementById('hmBody');
+      if (!body) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayKey = getTodayDateKey();
+
+      if (hmMode === 'daily') {
+        const totalWeeks = 52;
+        const endSunday = new Date(today);
+        endSunday.setDate(today.getDate() + (6 - today.getDay()));
+        const startDate = new Date(endSunday);
+        startDate.setDate(endSunday.getDate() - (totalWeeks * 7 - 1));
+
+        let cellsHtml = '';
+        const monthMarks = [];
+        let lastMonth = -1;
+
+        for (let w = 0; w < totalWeeks; w++) {
+          for (let d = 0; d < 7; d++) {
+            const cur = new Date(startDate);
+            cur.setDate(startDate.getDate() + w * 7 + d);
+            const k = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+            if (d === 0 && cur.getMonth() !== lastMonth) {
+              lastMonth = cur.getMonth();
+              monthMarks.push({ left: w * 15, label: `${cur.getMonth() + 1}月` });
+            }
+            const score = cur > today ? -1 : getDayScore(k);
+            const lvl = score <= 0 ? '' : (score === 1 ? 'l1' : (score <= 3 ? 'l2' : (score <= 5 ? 'l3' : 'l4')));
+            const isT = k === todayKey ? 'today' : '';
+            cellsHtml += `<div class="hm-cell ${lvl} ${isT}" style="${score < 0 ? 'opacity:0.25;' : ''}" onclick="showHmDay('${k}', ${Math.max(0, score)})" title="${k}"></div>`;
+          }
+        }
+
+        const widthPx = totalWeeks * 15;
+        body.innerHTML = `
+          <div class="hm-scroll" id="hmScroll">
+            <div class="hm-grid">${cellsHtml}</div>
+            <div class="hm-months" style="width:${widthPx}px;">
+              ${monthMarks.map(m => `<span style="left:${m.left}px;">${m.label}</span>`).join('')}
+            </div>
+          </div>
+        `;
+        const sc = document.getElementById('hmScroll');
+        if (sc) sc.scrollLeft = sc.scrollWidth;
+        return;
+      }
+
+      if (hmMode === 'weekly') {
+        const weeks = [];
+        for (let i = 7; i >= 0; i--) {
+          let sum = 0;
+          for (let d = 0; d < 7; d++) {
+            const cur = new Date(today);
+            cur.setDate(today.getDate() - i * 7 - d);
+            const k = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+            sum += getDayScore(k);
+          }
+          weeks.push({ label: i === 0 ? '本周' : `${i}周前`, sum });
+        }
+        const maxV = Math.max(4, ...weeks.map(x => x.sum));
+        body.innerHTML = `
+          <div class="hm-bars">
+            ${weeks.map(w => `
+              <div class="hm-bar-col">
+                <span style="font-size:11px;font-weight:700;color:var(--text);">${w.sum}</span>
+                <div class="hm-bar" style="height:${Math.max(6, Math.round((w.sum / maxV) * 76))}px;"></div>
+                <span class="hm-bar-lbl">${w.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const pts = [];
+      let running = 0;
+      for (let i = 29; i >= 0; i--) {
+        const cur = new Date(today);
+        cur.setDate(today.getDate() - i);
+        const k = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        running += getDayScore(k);
+        pts.push(running);
+      }
+      const maxC = Math.max(5, running);
+      const poly = pts.map((v, idx) => `${(idx / 29) * 320},${92 - (v / maxC) * 78}`).join(' ');
+      body.innerHTML = `
+        <div style="padding:8px 0;">
+          <svg viewBox="0 0 320 100" style="width:100%;height:108px;display:block;">
+            <polyline fill="none" stroke="#0A84FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+            <span>近 30 天起点</span>
+            <span>累计完成 <strong style="color:var(--text);">${running}</strong> 项秩序行动</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.showHmDay = (dateKey, score) => {
+      const tip = document.getElementById('hmTip');
+      if (!tip) return;
+      tip.textContent = score > 0
+        ? `${dateKey} · 完成 ${score} 项秩序行动`
+        : `${dateKey} · 暂无打卡记录`;
+    };
 
     function getCurrentTasks() {
       if (actionStore.battery === 'low') return BASELINE_TASKS;
