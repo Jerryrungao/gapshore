@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="GapShore" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="GapShore · 失业自救与生活秩序指南" />
   <meta property="og:description" content="每个人的人生都有空窗期。不止帮你熬过失业，更陪你一步步重建生活的秩序感。" />
@@ -2237,11 +2237,24 @@
     document.getElementById('closeTipBtn2').addEventListener('click', () => tipMask.classList.remove('open'));
     tipMask.addEventListener('click', e => { if (e.target === tipMask) tipMask.classList.remove('open'); });
 
+    // Register Service Worker so Chrome/Edge/Android enable native one-tap PWA install
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     // Add to Home Screen (PWA) button
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('openInstallBtn');
+      if (btn) btn.style.display = 'none';
+      showToast('已添加到手机桌面 ✓');
     });
     const installMask = document.getElementById('installMask');
     const openInstallBtn = document.getElementById('openInstallBtn');
@@ -2254,24 +2267,27 @@
           deferredInstallPrompt.prompt();
           const res = await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          if (res && res.outcome === 'accepted') showToast('已添加到手机桌面 ✓');
+          if (res && res.outcome === 'accepted') showToast('正在添加到桌面...');
           return;
         }
         const ua = navigator.userAgent || '';
         const isWechat = /MicroMessenger/i.test(ua);
-        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (isWechat) {
           installGuideBody.innerHTML =
-            '1. 点右上角 <strong>「···」</strong>，选择 <strong>「在默认浏览器中打开」</strong><br/>' +
+            '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">微信内置浏览器暂不支持直接放桌面：</div>' +
+            '1. 点右上角 <strong>「···」</strong> → 选择 <strong>「在默认浏览器中打开」</strong><br/>' +
             '2. 在浏览器菜单里点 <strong>「添加到主屏幕」</strong> 即可生成桌面图标';
         } else if (isIOS) {
           installGuideBody.innerHTML =
+            '<div style="font-size:12.5px;color:#B45309;background:rgba(245,158,11,0.12);padding:8px 10px;border-radius:10px;margin-bottom:10px;">🍎 <strong>苹果手机提醒</strong>：iOS 系统不允许网页自动安装，请用 Safari 按下面 2 步手动添加（5 秒搞定）：</div>' +
             '1. 点 Safari 底部中间的 <strong>「分享 ⬆️」</strong> 按钮<br/>' +
-            '2. 往下滑，点击 <strong>「添加到主屏幕」</strong> → 点右上角「添加」即可';
+            '2. 往下滑点击 <strong>「添加到主屏幕」</strong> → 点右上角 <strong>「添加」</strong>';
         } else {
           installGuideBody.innerHTML =
+            '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">当前浏览器未开放一键弹窗，可手动 2 步添加：</div>' +
             '1. 点浏览器底部或右上角的菜单 <strong>「≡ / ⋮」</strong><br/>' +
-            '2. 选择 <strong>「添加到主屏幕」</strong> 或 <strong>「安装应用」</strong> 即可生成桌面图标';
+            '2. 选择 <strong>「添加到主屏幕」</strong> 或 <strong>「安装应用」</strong> 即可';
         }
         installMask.classList.add('open');
       });
