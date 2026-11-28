@@ -1943,15 +1943,21 @@
     };
     lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
 
-    // Modals
+    // Modals (Only suppress welcome modal for today AFTER user actually picks a mode)
     const welcomeMask = document.getElementById('welcomeMask');
     const contactMask = document.getElementById('contactMask');
     const tipMask = document.getElementById('tipMask');
-    const closeWelcome = () => {
-      welcomeMask.classList.remove('open');
-      sessionStorage.setItem('gapshore_welcomed', '1');
+    const getDayStamp = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
-    if (!sessionStorage.getItem('gapshore_welcomed')) {
+    const closeWelcome = (didChoose = false) => {
+      welcomeMask.classList.remove('open');
+      if (didChoose) {
+        localStorage.setItem('gapshore_chosen_day', getDayStamp());
+      }
+    };
+    if (localStorage.getItem('gapshore_chosen_day') !== getDayStamp()) {
       setTimeout(() => welcomeMask.classList.add('open'), 180);
     }
     function chooseWelcomeBattery(mode) {
@@ -1968,7 +1974,7 @@
       saveActionStore();
       renderTodayTasks();
       setSpace('action');
-      closeWelcome();
+      closeWelcome(true);
       showToast(mode === 'full' ? '已进入今日「正常版」行动 💪' : (mode === 'low' ? '已进入「保底版」，3 选 1 就算赢 🌿' : '已启用合法摆烂券，今天安心休整 🛋️'));
     }
     document.getElementById('pickFullBtn').addEventListener('click', () => chooseWelcomeBattery('full'));
@@ -1976,10 +1982,10 @@
     document.getElementById('pickRestBtn').addEventListener('click', () => chooseWelcomeBattery('rest'));
     document.getElementById('goTreeholeBtn').addEventListener('click', () => {
       setSpace('mood');
-      closeWelcome();
+      closeWelcome(false);
     });
     document.getElementById('reopenWelcomeBtn').addEventListener('click', () => welcomeMask.classList.add('open'));
-    welcomeMask.addEventListener('click', e => { if (e.target === welcomeMask) closeWelcome(); });
+    welcomeMask.addEventListener('click', e => { if (e.target === welcomeMask) closeWelcome(false); });
 
     document.getElementById('openContactBtn').addEventListener('click', () => contactMask.classList.add('open'));
     document.getElementById('closeContactBtn').addEventListener('click', () => contactMask.classList.remove('open'));
