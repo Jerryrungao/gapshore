@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GapShore · 失业自救指南</title>
   <meta name="description" content="GapShore 失业自救指南：一份写给普通职场人的情绪出口与生活秩序手册，包含个人 2 年失业真实时间线、每日微行动、匿名树洞与过来人大实话。" />
-  <meta name="theme-color" content="#F6F7F9" />
+  <meta name="theme-color" content="#F7F3EC" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="GapShore" />
@@ -17,29 +17,29 @@
   <meta property="og:description" content="每个人的人生都有空窗期。不止帮你熬过失业，更陪你一步步重建生活的秩序感。" />
   <style>
     :root {
-      --bg-outer: #ECEEF2;
-      --bg-app: #F6F7F9;
-      --card: #FFFFFF;
-      --text: #14171F;
-      --muted: #6B7280;
-      --border: #E8EBF0;
+      --bg-outer: #EFE9DF;
+      --bg-app: #F7F3EC;
+      --card: #FFFDF9;
+      --text: #221D18;
+      --muted: #7A6F64;
+      --border: #EAE2D6;
       --radius: 22px;
-      --header-bg: rgba(246, 247, 249, 0.9);
-      --body-text: #242933;
-      --soft-reply-bg: #FAF6F4;
-      --soft-reply-text: #4A2C25;
+      --header-bg: rgba(247, 243, 236, 0.92);
+      --body-text: #3A322B;
+      --soft-reply-bg: #FAF3EB;
+      --soft-reply-text: #54372B;
     }
     body.dark {
-      --bg-outer: #080A0F;
-      --bg-app: #10141D;
-      --card: #191F2C;
-      --text: #F3F4F6;
-      --muted: #9CA3AF;
-      --border: rgba(255, 255, 255, 0.08);
-      --header-bg: rgba(16, 20, 29, 0.9);
-      --body-text: #DCE1EB;
-      --soft-reply-bg: #232028;
-      --soft-reply-text: #F3D5CC;
+      --bg-outer: #0E0C0A;
+      --bg-app: #171412;
+      --card: #211D19;
+      --text: #F5EFE6;
+      --muted: #A69A8E;
+      --border: rgba(245, 226, 198, 0.10);
+      --header-bg: rgba(23, 20, 18, 0.92);
+      --body-text: #E6DDD2;
+      --soft-reply-bg: #2A231E;
+      --soft-reply-text: #F2D8C7;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -780,6 +780,84 @@
       background: var(--bg-app);
       color: var(--text);
       cursor: pointer;
+    }
+
+    /* Warm Harbor Greeting Banner + Ambient Sound */
+    .harbor-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #FFFBF3 0%, #F7ECDC 100%);
+      border: 1px solid #EBDCC7;
+      box-shadow: 0 4px 16px rgba(139, 98, 57, 0.06);
+    }
+    body.dark .harbor-banner {
+      background: linear-gradient(135deg, #27201A 0%, #1F1915 100%);
+      border-color: rgba(242, 184, 128, 0.22);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
+    .harbor-left { min-width: 0; flex: 1; }
+    .harbor-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .harbor-lamp {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #F59E0B;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      flex-shrink: 0;
+      animation: lampBreath 3.2s ease-in-out infinite;
+    }
+    @keyframes lampBreath {
+      0%, 100% { opacity: 0.72; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .harbor-sub {
+      font-size: 12.2px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+    .sound-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(180, 120, 60, 0.26);
+      background: rgba(255, 253, 249, 0.82);
+      color: #6E4726;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    body.dark .sound-btn {
+      background: rgba(242, 184, 128, 0.12);
+      border-color: rgba(242, 184, 128, 0.28);
+      color: #F4CFA3;
+    }
+    .sound-btn.playing {
+      background: #1E4D40;
+      border-color: #1E4D40;
+      color: #FFFDF9;
+    }
+    body.dark .sound-btn.playing {
+      background: #D98A3C;
+      border-color: #D98A3C;
+      color: #171412;
     }
 
     /* Pinned Fortune Action Photo Check-in Card */
@@ -1947,14 +2025,22 @@
 
       <!-- SPACE 1: 行动（默认首页） -->
       <section class="panel active" id="panel-action">
+        <div class="harbor-banner" id="harborBanner">
+          <div class="harbor-left">
+            <div class="harbor-title"><span class="harbor-lamp"></span><span id="harborGreetingTitle">屋里的灯一直亮着</span></div>
+            <div class="harbor-sub" id="harborGreetingSub">欢迎回到港湾，今天不用急着证明什么。</div>
+          </div>
+          <button type="button" class="sound-btn" id="ambientSoundBtn" title="切换港湾白噪音">🎧 听雨</button>
+        </div>
+
         <div class="section-head">
-          <h2>今日行动</h2>
+          <h2>今日安顿</h2>
           <div style="display:flex;align-items:center;gap:6px;">
             <button class="act-btn" id="openRitualBtn" style="font-size:12px;background:#FFF1EE;color:#C84B31;">🫧 抽今日签</button>
             <button class="act-btn" id="openLogFromActionBtn" style="font-size:12px;">+ 记投递</button>
           </div>
         </div>
-        <div style="font-size:12.5px;color:var(--muted);margin:-8px 4px 12px;" id="actionProgressLabel">0 / 3 已推进</div>
+        <div style="font-size:12.5px;color:var(--muted);margin:-8px 4px 12px;" id="actionProgressLabel">今天已照顾好自己 0 / 3 件</div>
 
         <!-- Pinned Fortune Action with Photo Check-in -->
         <div id="fortuneMissionWrap"></div>
@@ -1962,7 +2048,7 @@
         <!-- 1. Battery Adaptive Today Tasks + 5-Min Start + Legal Rest Ticket -->
         <div class="card">
           <div class="card-title">
-            <span>🎯 今日目标</span>
+            <span>🏡 今天想做的小事</span>
             <span id="ticketBadge" style="font-size:12px;color:var(--muted);font-weight:600;">本周摆烂券：2 张</span>
           </div>
           <div class="battery-row" id="batteryRow">
@@ -2046,7 +2132,7 @@
     </div>
     <input type="text" id="postTitle" placeholder="长文标题（例如：被裁第 30 天，我是怎么稳住的）" style="display:none;" />
     <input type="text" id="postAuthor" placeholder="昵称（留空则显示：匿名同行者）" />
-    <textarea id="postContent" rows="4" placeholder="写下你现在的心情，或一条想送给后来者的大实话..."></textarea>
+    <textarea id="postContent" rows="4" placeholder="屋里很安静，想说什么都可以，或留一条给后来者的大实话..."></textarea>
     <label class="upload-box">
       <span id="uploadLabel">📷 配一张图（可选，自动压缩）</span>
       <input type="file" id="postImageInput" accept="image/*" style="display:none;" />
@@ -3484,9 +3570,138 @@
       } else {
         document.querySelectorAll('#segBar span').forEach((s, i) => s.classList.toggle('done', i < progress));
         document.querySelectorAll('#cardSegments span').forEach((s, i) => s.classList.toggle('done', i < progress));
-        document.getElementById('actionProgressLabel').textContent = `${progress} / 3 已推进`;
-        document.getElementById('cardProgressText').textContent = `${progress} / 3 已推进`;
+        document.getElementById('actionProgressLabel').textContent = `今天已照顾好自己 ${progress} / 3 件`;
+        document.getElementById('cardProgressText').textContent = `已照顾好 ${progress} / 3 件`;
       }
+    }
+
+    // Warm Harbor Time-of-Day Greeting + Web Audio Ambient Sound (Rain / Fireplace / Waves)
+    function renderHarborGreeting() {
+      const h = new Date().getHours();
+      const titleEl = document.getElementById('harborGreetingTitle');
+      const subEl = document.getElementById('harborGreetingSub');
+      if (!titleEl || !subEl) return;
+      if (h >= 5 && h < 11) {
+        titleEl.textContent = '早安，慢慢醒来';
+        subEl.textContent = '今天不用急着证明什么，先喝口温水再出发。';
+      } else if (h >= 11 && h < 18) {
+        titleEl.textContent = '午后好，欢迎回家';
+        subEl.textContent = '外面的风有点大，随时可以进来歇一会儿。';
+      } else if (h >= 18 && h < 23) {
+        titleEl.textContent = '屋里的灯一直亮着';
+        subEl.textContent = '辛苦了，不管今天怎样，晚上准时下班吧。';
+      } else {
+        titleEl.textContent = '深夜也有一盏灯';
+        subEl.textContent = '还没睡吗？别一个人扛着，坐一会儿再睡。';
+      }
+    }
+    renderHarborGreeting();
+
+    const AMBIENT_MODES = [
+      { id: 'off', label: '🎧 听雨' },
+      { id: 'rain', label: '🌧️ 细雨中' },
+      { id: 'fire', label: '🔥 暖炉中' },
+      { id: 'wave', label: '🌊 海浪中' }
+    ];
+    let ambientIdx = 0;
+    let ambientCtx = null;
+    let ambientNodes = [];
+    let ambientTimer = null;
+
+    function stopAmbientSound() {
+      if (ambientTimer) { clearInterval(ambientTimer); ambientTimer = null; }
+      ambientNodes.forEach((n) => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch {} });
+      ambientNodes = [];
+      if (ambientCtx && ambientCtx.state === 'running') {
+        ambientCtx.suspend().catch(() => {});
+      }
+    }
+
+    function startAmbientSound(mode) {
+      stopAmbientSound();
+      if (mode === 'off') return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return showToast('当前浏览器不支持白噪音播放');
+      if (!ambientCtx) ambientCtx = new AudioCtx();
+      if (ambientCtx.state === 'suspended') ambientCtx.resume();
+
+      const sr = ambientCtx.sampleRate;
+      const bufSize = sr * 3;
+      const noiseBuf = ambientCtx.createBuffer(1, bufSize, sr);
+      const data = noiseBuf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        // Smooth brown/pink-ish noise
+        lastOut = (lastOut + 0.04 * white) / 1.04;
+        data[i] = lastOut * 2.8;
+      }
+
+      const src = ambientCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const filter = ambientCtx.createBiquadFilter();
+      const master = ambientCtx.createGain();
+
+      if (mode === 'rain') {
+        filter.type = 'bandpass';
+        filter.frequency.value = 950;
+        filter.Q.value = 0.55;
+        master.gain.value = 0.22;
+      } else if (mode === 'fire') {
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+        master.gain.value = 0.34;
+        // Subtle warm crackle pops
+        ambientTimer = setInterval(() => {
+          if (!ambientCtx || ambientCtx.state !== 'running') return;
+          if (Math.random() > 0.45) return;
+          const osc = ambientCtx.createOscillator();
+          const g = ambientCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = 900 + Math.random() * 1400;
+          g.gain.setValueAtTime(0.03, ambientCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0005, ambientCtx.currentTime + 0.035);
+          osc.connect(g);
+          g.connect(ambientCtx.destination);
+          osc.start();
+          osc.stop(ambientCtx.currentTime + 0.04);
+        }, 280);
+      } else if (mode === 'wave') {
+        filter.type = 'lowpass';
+        filter.frequency.value = 460;
+        master.gain.value = 0.22;
+        const lfo = ambientCtx.createOscillator();
+        const lfoGain = ambientCtx.createGain();
+        lfo.frequency.value = 0.14; // gentle ~7s ocean wave cycle
+        lfoGain.gain.value = 0.14;
+        lfo.connect(lfoGain);
+        lfoGain.connect(master.gain);
+        lfo.start();
+        ambientNodes.push(lfo, lfoGain);
+      }
+
+      src.connect(filter);
+      filter.connect(master);
+      master.connect(ambientCtx.destination);
+      src.start();
+      ambientNodes.push(src, filter, master);
+    }
+
+    const ambientSoundBtn = document.getElementById('ambientSoundBtn');
+    if (ambientSoundBtn) {
+      ambientSoundBtn.addEventListener('click', () => {
+        ambientIdx = (ambientIdx + 1) % AMBIENT_MODES.length;
+        const m = AMBIENT_MODES[ambientIdx];
+        ambientSoundBtn.textContent = m.label;
+        ambientSoundBtn.classList.toggle('playing', m.id !== 'off');
+        startAmbientSound(m.id);
+        if (m.id === 'rain') showToast('已开启：窗外细雨 🌧️（再点切换暖炉/海浪/关闭）');
+        else if (m.id === 'fire') showToast('已开启：屋里暖炉 🔥');
+        else if (m.id === 'wave') showToast('已开启：深夜海浪 🌊');
+        else showToast('已关闭白噪音');
+      });
     }
 
     window.swapSlotTask = (idx) => {
