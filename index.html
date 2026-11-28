@@ -2189,6 +2189,29 @@
     const openCommentIds = new Set();
     const pendingCmtImgs = {};
 
+    const VENT_HUES = [
+      '222, 98, 98',   // 暖桃红
+      '59, 130, 246',  // 柔海蓝
+      '13, 148, 136',  // 薄荷青
+      '124, 58, 237',  // 丁香紫
+      '217, 119, 6'    // 暖琥珀
+    ];
+
+    function getVentColorStyle(id, score) {
+      const rgb = VENT_HUES[Math.abs(Number(id) || 0) % VENT_HUES.length];
+      // 互动越多颜色越浓郁加深（分 4 档平滑增强，同时保证日夜间文字可读）
+      const bgAlpha = score >= 80 ? 0.22 : (score >= 40 ? 0.16 : (score >= 10 ? 0.10 : 0.05));
+      const bdAlpha = score >= 80 ? 0.65 : (score >= 40 ? 0.45 : (score >= 10 ? 0.28 : 0.16));
+      return `background:rgba(${rgb},${bgAlpha});border:1px solid rgba(${rgb},${bdAlpha});border-left:4px solid rgba(${rgb},${Math.min(0.95, bdAlpha + 0.25)});`;
+    }
+
+    function getGuideColorStyle(likes) {
+      const rgb = '13, 148, 136';
+      const bgAlpha = likes >= 90 ? 0.22 : (likes >= 65 ? 0.15 : (likes >= 30 ? 0.09 : 0.04));
+      const bdAlpha = likes >= 90 ? 0.72 : (likes >= 65 ? 0.48 : (likes >= 30 ? 0.28 : 0.14));
+      return `background:rgba(${rgb},${bgAlpha});border:1px solid rgba(${rgb},${bdAlpha});border-left:4px solid rgba(${rgb},${Math.min(0.95, bdAlpha + 0.22)});`;
+    }
+
     function renderVents() {
       const box = document.getElementById('ventFeed');
       box.innerHTML = state.vents.map(v => {
@@ -2196,10 +2219,12 @@
         const comforts = v.comforts ?? 0;
         const likes = v.likes ?? 0;
         const cmts = v.comments || [];
+        const heatScore = hugs + comforts + likes + cmts.length * 3;
+        const cardStyle = getVentColorStyle(v.id, heatScore);
         const isOpen = openCommentIds.has(v.id);
         const imgsDraft = pendingCmtImgs[v.id] || [];
         return `
-          <div class="post-card">
+          <div class="post-card" style="${cardStyle}">
             <div class="post-meta"><span>${escapeHtml(v.author)}</span><span>${escapeHtml(v.timeLabel)}</span></div>
             <div class="post-body">${escapeHtml(v.content)}</div>
             ${v.image_url ? `<img src="${escapeHtml(v.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
@@ -2314,15 +2339,24 @@
     };
 
     function renderGuides() {
-      const list = state.currentTag === '全部'
+      const filtered = state.currentTag === '全部'
         ? state.guides
         : state.guides.filter(g => g.tag === state.currentTag);
+      const list = filtered.slice().sort((a, b) => (b.reactions || 0) - (a.reactions || 0));
       const box = document.getElementById('guideFeed');
       box.innerHTML = list.map(g => {
         const liked = state.likedIds.has(g.id);
+        const likes = g.reactions || 0;
+        const cardStyle = getGuideColorStyle(likes);
         return `
-          <div class="post-card">
-            <div class="post-meta"><span class="tag"># ${escapeHtml(g.tag || '经验')}</span><span>${escapeHtml(g.author)}</span></div>
+          <div class="post-card" style="${cardStyle}">
+            <div class="post-meta">
+              <span>
+                <span class="tag"># ${escapeHtml(g.tag || '经验')}</span>
+                ${likes >= 80 ? '<span class="tag" style="margin-left:4px;background:#0D9488;color:#fff;">🔥 高赞</span>' : ''}
+              </span>
+              <span>${escapeHtml(g.author)}</span>
+            </div>
             <div class="post-body">${escapeHtml(g.content)}</div>
             ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="共创配图" />` : ''}
             <div class="post-actions">
