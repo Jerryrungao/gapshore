@@ -1644,7 +1644,7 @@
         <div class="app-title">GapShore <span>· 失业自救指南</span></div>
         <div style="display:flex;gap:6px;align-items:center;">
           <button class="chip-btn" id="darkModeBtn" title="切换夜间模式">🌙</button>
-          <button class="chip-btn" id="reopenWelcomeBtn">初心</button>
+          <button class="chip-btn" id="openInstallBtn">桌面</button>
           <button class="chip-btn" id="copySiteBtn">转发</button>
           <button class="add-btn" id="openPostSheet" title="写一句树洞或分享建议">+</button>
         </div>
@@ -1904,7 +1904,6 @@
         已陪伴 <strong>--</strong> 位同行者 · <strong>--</strong> 次抱抱 · <strong>--</strong> 条共创
       </div>
       <div class="footer-btns">
-        <button class="footer-btn" id="openInstallBtn">📲 放桌面</button>
         <button class="footer-btn" id="openContactBtn">✉️ 联系作者</button>
         <button class="footer-btn coffee" id="openTipBtn">☕ 请作者喝杯咖啡</button>
         <a class="footer-btn" href="/admin">⚙️ 管理</a>
@@ -2225,7 +2224,8 @@
       setSpace('mood');
       closeWelcome(false);
     });
-    document.getElementById('reopenWelcomeBtn').addEventListener('click', () => welcomeMask.classList.add('open'));
+    const reopenWelcomeBtn = document.getElementById('reopenWelcomeBtn');
+    if (reopenWelcomeBtn) reopenWelcomeBtn.addEventListener('click', () => welcomeMask.classList.add('open'));
     welcomeMask.addEventListener('click', e => { if (e.target === welcomeMask) closeWelcome(false); });
 
     document.getElementById('openContactBtn').addEventListener('click', () => contactMask.classList.add('open'));
