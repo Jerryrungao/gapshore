@@ -1272,9 +1272,13 @@
             <span id="ticketBadge" style="font-size:12px;color:var(--muted);font-weight:600;">本周摆烂券：2 张</span>
           </div>
           <div class="battery-row" id="batteryRow">
-            <button class="bat-btn active" data-bat="full">🔋 满电推进</button>
-            <button class="bat-btn" data-bat="low">🪫 低电量底线</button>
-            <button class="bat-btn" data-bat="rest">🛋️ 用券休整</button>
+            <button class="bat-btn active" data-bat="full">🔋 正常版</button>
+            <button class="bat-btn" data-bat="low">🪫 保底版</button>
+            <button class="bat-btn" data-bat="rest">🛋️ 摆烂券</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--muted);background:var(--bg-app);padding:8px 11px;border-radius:10px;margin-bottom:10px;line-height:1.55;">
+            <strong>物理锚点：</strong>求职绝不在床上进行（坐餐桌或去免费图书馆）；早上洗完脸先把手机放去另一个房间，再开始前 10 分钟。
           </div>
 
           <div class="seg-bar" id="segBar"><span></span><span></span><span></span></div>
@@ -1948,14 +1952,14 @@
     // Action Module: Battery Adaptive Tasks + 5-Min Focus + Mainline + Review
     const BATTERY_TASKS = {
       full: [
-        { title: '推进 1 项主线任务（社保/赔偿/简历）', sub: '把长期目标拆成今天能搞定的 1 小块' },
-        { title: '精准投递 5 份岗位并做记录', sub: '宁缺毋滥，比盲目海投 50 份有效得多' },
-        { title: '出门快走 30 分钟晒太阳', sub: '离开卧室和屏幕，保持身体节律' }
+        { title: '花 15 分钟把上一段经历改成「数据+结果」', sub: '不用今天改完一整份简历，只攻这 1 段（可控输入）' },
+        { title: '看 1 篇目标行业报告，记下 3 个新名词', sub: '代替“深度学习 2 小时”，5 分钟就能启动' },
+        { title: '给 1 个关系不错的前同事发微信问近况', sub: '代替“拓展人脉”，发一句问候就算赢' }
       ],
       low: [
-        { title: '出门走 15 分钟晒晒太阳', sub: '低电量日，先守住作息和呼吸' },
-        { title: '只看 1 个岗位或只投 1 份简历', sub: '哪怕只动 5 分钟，今天也算在往前走' },
-        { title: '今晚 11:30 前放下手机早睡', sub: '情绪低谷期，好睡眠胜过一切硬撑' }
+        { title: '只改简历里的 1 句话', sub: '保底版：做了就算今天不断链，拒绝破罐破摔' },
+        { title: '只投 1 份精准岗位', sub: '只考核自己可控的动作，不拿 HR 已读不回惩罚自己' },
+        { title: '下楼晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来' }
       ]
     };
 
