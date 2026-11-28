@@ -1477,13 +1477,13 @@
       </div>
 
       <nav class="orb-nav" aria-label="板块快速切换">
-        <button class="orb-item active" data-space="mood">
-          <span class="orb grad-mood"></span>
-          <span class="orb-label">树洞</span>
-        </button>
-        <button class="orb-item" data-space="action">
+        <button class="orb-item active" data-space="action">
           <span class="orb grad-action"></span>
           <span class="orb-label">行动</span>
+        </button>
+        <button class="orb-item" data-space="mood">
+          <span class="orb grad-mood"></span>
+          <span class="orb-label">树洞</span>
         </button>
         <button class="orb-item" data-space="community">
           <span class="orb grad-community"></span>
@@ -1498,21 +1498,9 @@
 
     <div class="carousel-wrap" id="carouselWrap">
       <div class="carousel">
-        <div class="space-card grad-mood active" data-space="mood">
+        <div class="space-card grad-action active" data-space="action">
           <div>
-            <div class="space-kicker">SPACE 01 · 情绪出口</div>
-            <div class="space-name">树洞</div>
-            <div class="space-sub">长按呼吸抽签 · 匿名树洞 · 匿名长文</div>
-          </div>
-          <div class="space-foot">
-            <span id="hugTotalLabel">加载中...</span>
-            <span>点击进入 →</span>
-          </div>
-        </div>
-
-        <div class="space-card grad-action" data-space="action">
-          <div>
-            <div class="space-kicker">SPACE 02 · 生活秩序</div>
+            <div class="space-kicker">SPACE 01 · 生活秩序</div>
             <div class="space-name">行动</div>
             <div class="space-sub">正常/保底微动作 · 物理秩序 · 主线闯关</div>
           </div>
@@ -1521,6 +1509,18 @@
             <div class="mini-segments" id="cardSegments">
               <span></span><span></span><span></span>
             </div>
+          </div>
+        </div>
+
+        <div class="space-card grad-mood" data-space="mood">
+          <div>
+            <div class="space-kicker">SPACE 02 · 情绪出口</div>
+            <div class="space-name">树洞</div>
+            <div class="space-sub">长按呼吸抽签 · 匿名树洞 · 匿名长文</div>
+          </div>
+          <div class="space-foot">
+            <span id="hugTotalLabel">加载中...</span>
+            <span>点击进入 →</span>
           </div>
         </div>
 
@@ -1540,7 +1540,7 @@
           <div>
             <div class="space-kicker">SPACE 04 · 秩序足迹</div>
             <div class="space-name">记录</div>
-            <div class="space-sub">每日行动日志 · 实拍打卡 · 投递复盘</div>
+            <div class="space-sub">月度热力图 · 每日足迹 · 投递复盘</div>
           </div>
           <div class="space-foot">
             <span id="storyCountLabel">已记录 1 天秩序</span>
@@ -1551,8 +1551,8 @@
     </div>
 
     <main class="content">
-      <!-- SPACE 1 -->
-      <section class="panel active" id="panel-mood">
+      <!-- SPACE 2: 树洞 -->
+      <section class="panel" id="panel-mood">
         <div class="section-head">
           <h2>情绪出口</h2>
           <span>你不孤单，先歇口气</span>
@@ -1689,8 +1689,8 @@
         <div id="guideFeed"></div>
       </section>
 
-      <!-- SPACE 4 -->
-      <section class="panel" id="panel-action">
+      <!-- SPACE 1: 行动（默认首页） -->
+      <section class="panel active" id="panel-action">
         <div class="section-head">
           <h2>今日行动 · 反焦虑</h2>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -1805,18 +1805,28 @@
     <button class="primary-btn" id="submitPost">立即发布上墙</button>
   </div>
 
-  <!-- Welcome Modal -->
+  <!-- Welcome Modal: Manifesto + Mood-to-Action Chooser -->
   <div class="modal-mask" id="welcomeMask" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="welcome-banner">
-        <div class="welcome-badge">🌿 GapShore · 写给点开这里的你</div>
+        <div class="welcome-badge">🌿 GapShore · 行动是重建秩序的第一步</div>
         <h2>每个人的人生都有空窗期</h2>
       </div>
       <div class="modal-body">
-        <p>失业并不是丢掉所有一切，它只是一次被迫踩下的急刹车。</p>
-        <p>我也曾经历过整整 2 年的失业期，最后还是一步步走了出来。这里不止想帮你度过求职空窗，更想陪你一点点<strong>重建生活的秩序感</strong>——早起晒太阳、稳住呼吸、迈出最小的一步。</p>
-        <p style="font-weight:700;color:#14171F;">拥抱生活，才是我们毕生的意义。</p>
-        <button class="primary-btn" id="enterSiteBtn">进入 GapShore · 慢慢来</button>
+        <p style="margin-bottom:10px;">失业并不是丢掉所有一切，<strong>拥抱生活才是我们毕生的意义。</strong></p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">先选一下你今天的状态，马上定下今天要做的事：</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="primary-btn" id="pickFullBtn" style="text-align:left;padding:12px 14px;background:#1E4D40;">
+            🔋 状态不错 · 正常版推进<br /><span style="font-size:12px;font-weight:400;opacity:0.86;">完成 3 件可控微动作 + 守住生活秩序</span>
+          </button>
+          <button class="primary-btn" id="pickLowBtn" style="text-align:left;padding:12px 14px;background:#2563EB;">
+            🪫 有点慌 / 低电量 · 保底版<br /><span style="font-size:12px;font-weight:400;opacity:0.86;">3 选 1 做了就达标，不断链零内疚</span>
+          </button>
+          <button class="primary-btn" id="pickRestBtn" style="text-align:left;padding:12px 14px;background:var(--bg-app);color:var(--text);border:1px solid var(--border);">
+            🛋️ 实在不想动 · 用券安心休整<br /><span style="font-size:12px;font-weight:400;color:var(--muted);">合法躺平一天，吃顿热饭明天再说</span>
+          </button>
+        </div>
+        <button class="welcome-sub-btn" id="goTreeholeBtn" style="margin-top:6px;">先不打卡，去树洞喘口气 →</button>
       </div>
     </div>
   </div>
@@ -1944,7 +1954,30 @@
     if (!sessionStorage.getItem('gapshore_welcomed')) {
       setTimeout(() => welcomeMask.classList.add('open'), 180);
     }
-    document.getElementById('enterSiteBtn').addEventListener('click', closeWelcome);
+    function chooseWelcomeBattery(mode) {
+      if (mode === 'rest' && actionStore.battery !== 'rest' && !actionStore.restUsedToday) {
+        if (actionStore.ticketsLeft <= 0) {
+          showToast('本周摆烂券已用完，已为你切到「保底版」');
+          mode = 'low';
+        } else {
+          actionStore.ticketsLeft -= 1;
+          actionStore.restUsedToday = true;
+        }
+      }
+      actionStore.battery = mode;
+      saveActionStore();
+      renderTodayTasks();
+      setSpace('action');
+      closeWelcome();
+      showToast(mode === 'full' ? '已进入今日「正常版」行动 💪' : (mode === 'low' ? '已进入「保底版」，3 选 1 就算赢 🌿' : '已启用合法摆烂券，今天安心休整 🛋️'));
+    }
+    document.getElementById('pickFullBtn').addEventListener('click', () => chooseWelcomeBattery('full'));
+    document.getElementById('pickLowBtn').addEventListener('click', () => chooseWelcomeBattery('low'));
+    document.getElementById('pickRestBtn').addEventListener('click', () => chooseWelcomeBattery('rest'));
+    document.getElementById('goTreeholeBtn').addEventListener('click', () => {
+      setSpace('mood');
+      closeWelcome();
+    });
     document.getElementById('reopenWelcomeBtn').addEventListener('click', () => welcomeMask.classList.add('open'));
     welcomeMask.addEventListener('click', e => { if (e.target === welcomeMask) closeWelcome(); });
 
