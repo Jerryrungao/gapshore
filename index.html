@@ -2,95 +2,1643 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>《失业自救指南》三版视觉方案对比</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GapShore · 失业自救指南</title>
+  <meta name="description" content="GapShore 失业自救指南：一份写给普通职场人的情绪出口与实操手册，包含个人 2 年失业真实时间线、现金流计算器、匿名树洞与过来人大实话。" />
+  <meta name="theme-color" content="#F6F7F9" />
+  <!-- 微信 / 社交平台转发卡片优化 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GapShore · 失业自救指南" />
+  <meta property="og:description" content="从空窗到上岸：匿名树洞、现金流定心丸、真实失业过程与过来人大实话。" />
+  <meta property="og:image" content="./share-cover.png" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-outer: #ECEEF2;
+      --bg-app: #F6F7F9;
+      --card: #FFFFFF;
+      --text: #14171F;
+      --muted: #6B7280;
+      --border: #E8EBF0;
+      --radius: 22px;
+      --active-color: #E85D3F;
+      --active-glow: rgba(232, 93, 63, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: #F4F5F7;
-      color: #1A1D23;
-      padding: 48px 24px;
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    h1 { font-size: 30px; margin-bottom: 10px; }
-    .sub { color: #5C6470; margin-bottom: 36px; font-size: 16px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+
+    /* Mobile-first App Shell */
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      position: relative;
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
     }
-    .card {
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(246, 247, 249, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 12px 18px 8px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .top-header.scrolled {
+      border-bottom-color: rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-hub {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
       background: #fff;
-      border-radius: 16px;
-      padding: 26px;
-      border: 1px solid #E5E7EB;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .add-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    /* Morphing Top Orb Navigation (appears on scroll) */
+    .orb-nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 8px;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transform: translateY(-8px) scale(0.95);
+      transition: max-height 0.3s ease, opacity 0.28s ease, margin-top 0.28s ease, transform 0.28s ease;
+    }
+    .top-header.scrolled .orb-nav {
+      max-height: 70px;
+      opacity: 1;
+      margin-top: 10px;
+      padding-bottom: 4px;
+      transform: translateY(0) scale(1);
+    }
+    .orb-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 8px;
+    }
+    .orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+      position: relative;
+    }
+    .orb-item.active .orb {
+      transform: scale(1.18);
+      box-shadow: 0 4px 14px var(--orb-glow);
+    }
+    .orb-item.active .orb::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid var(--orb-ring);
+    }
+    .orb-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .orb-item.active .orb-label {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Fluid Gradient Themes */
+    .grad-mood {
+      background: radial-gradient(circle at 20% 20%, #FFB88C 0%, #DE6262 55%, #C84B31 100%);
+      --orb-glow: rgba(222, 98, 98, 0.45);
+      --orb-ring: rgba(222, 98, 98, 0.5);
+    }
+    .grad-story {
+      background: radial-gradient(circle at 25% 20%, #60A5FA 0%, #2563EB 58%, #1E3A8A 100%);
+      --orb-glow: rgba(37, 99, 235, 0.45);
+      --orb-ring: rgba(37, 99, 235, 0.5);
+    }
+    .grad-community {
+      background: radial-gradient(circle at 20% 25%, #34D399 0%, #0D9488 58%, #115E59 100%);
+      --orb-glow: rgba(13, 148, 136, 0.45);
+      --orb-ring: rgba(13, 148, 136, 0.5);
+    }
+    .grad-action {
+      background: radial-gradient(circle at 25% 20%, #C084FC 0%, #7C3AED 58%, #4C1D95 100%);
+      --orb-glow: rgba(124, 58, 237, 0.45);
+      --orb-ring: rgba(124, 58, 237, 0.5);
+    }
+
+    /* Carousel Showcase */
+    .carousel-wrap {
+      padding: 12px 0 6px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .carousel-wrap.dimmed {
+      opacity: 0.35;
+      transform: scale(0.96);
+    }
+    .carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 6px 24px 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+
+    .space-card {
+      flex: 0 0 76%;
+      scroll-snap-align: center;
+      border-radius: 24px;
+      padding: 22px 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      min-height: 158px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0.78;
+      transform: scale(0.95);
     }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    .space-card.active {
+      opacity: 1;
+      transform: scale(1);
     }
-    .swatch {
-      height: 10px;
+    .space-card::before {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      top: -45px;
+      right: -35px;
+      filter: blur(8px);
+    }
+    .space-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+      letter-spacing: 0.4px;
+    }
+    .space-name {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 4px 0 6px;
+      letter-spacing: 0.3px;
+    }
+    .space-sub {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .space-foot {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+    .mini-segments {
+      display: flex;
+      gap: 4px;
+      width: 84px;
+    }
+    .mini-segments span {
+      height: 4px;
+      flex: 1;
       border-radius: 999px;
-      margin-bottom: 18px;
+      background: rgba(255,255,255,0.32);
     }
-    .card h2 { font-size: 19px; margin-bottom: 10px; }
-    .card p { font-size: 14px; color: #5C6470; margin-bottom: 20px; }
-    .btn {
-      display: inline-block;
+    .mini-segments span.done { background: #fff; }
+
+    /* Main Content Container */
+    .content {
+      padding: 10px 16px 24px;
+    }
+    .panel {
+      display: none;
+      animation: fadeUp 0.28s ease;
+    }
+    .panel.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 6px 4px 14px;
+    }
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .section-head span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Mood Check-in */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mood-btn {
+      background: var(--bg-app);
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      padding: 12px;
       font-size: 14px;
       font-weight: 600;
-      color: #111;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
     }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .mood-btn.selected {
+      background: #FFF3F0;
+      border-color: #DE6262;
+      color: #B83B28;
+    }
+    .mood-reply {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #FAF6F4;
+      color: #4A2C25;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    /* Compact Cashflow Calc */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .calc-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .calc-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .calc-out {
+      margin-top: 14px;
+      background: #14171F;
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .calc-out .big { font-size: 26px; font-weight: 800; color: #FFB88C; }
+    .calc-out .small { font-size: 12px; color: rgba(255,255,255,0.78); }
+
+    /* Feed / Treehole / Community Cards */
+    .post-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-app);
+      color: var(--text);
+    }
+    .post-body {
+      font-size: 14.5px;
+      color: #242933;
+      margin-bottom: 12px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+    .post-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: block;
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+    .upload-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed #CBD5E1;
+      background: var(--bg-app);
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .upload-preview {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.88);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 12px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 23, 31, 0.92);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 130;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Welcome Manifesto Modal Card */
+    .welcome-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .welcome-mask.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 364px;
+      background: #FFFFFF;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .welcome-mask.open .welcome-card {
+      transform: translateY(0) scale(1);
+    }
+    .welcome-banner {
+      padding: 26px 24px 22px;
+      color: #fff;
+      background: radial-gradient(circle at 20% 20%, #FFB88C 0%, #DE6262 52%, #1E3A8A 100%);
+      position: relative;
+    }
+    .welcome-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .welcome-banner h2 {
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .welcome-body {
+      padding: 22px 24px 24px;
+    }
+    .welcome-body p {
+      font-size: 14.8px;
+      line-height: 1.8;
+      color: #2D333E;
+      margin-bottom: 12px;
+    }
+    .welcome-highlight {
+      font-weight: 700;
+      color: #14171F;
+    }
+    .welcome-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .welcome-sub-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-app);
+    }
+    .act-btn {
+      background: var(--bg-app);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .act-btn.liked {
+      background: #FFF1EE;
+      color: #D94E34;
+    }
+    .share-link {
+      background: none;
+      border: none;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Timeline (Personal Story) */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #DCE4F5;
+    }
+    .tl-item {
+      position: relative;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid var(--bg-app);
+    }
+    .tl-day {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563EB;
+      margin-bottom: 4px;
+    }
+    .tl-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .tl-quote {
+      background: #F4F7FC;
+      border-left: 3px solid #2563EB;
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 13.5px;
+      color: #2C3E66;
+      line-height: 1.65;
+    }
+    .tl-list {
+      padding-left: 18px;
+      margin: 8px 0 12px;
+      font-size: 14px;
+      color: #242933;
+    }
+    .tl-list li { margin-bottom: 4px; }
+
+    /* Uniform Photo Grids */
+    .photo-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      margin: 10px 0 8px;
+      cursor: zoom-in;
+    }
+    .photo-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .photo-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .photo-tile {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #F1F3F6;
+      cursor: zoom-in;
+    }
+    .photo-grid-2 .photo-tile {
+      aspect-ratio: 16 / 10;
+    }
+    .photo-grid-3 .photo-tile {
+      aspect-ratio: 3 / 4;
+    }
+    .photo-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .photo-tile:active img { transform: scale(0.97); }
+    .photo-cap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 14px 6px 5px;
+      background: linear-gradient(transparent, rgba(15, 23, 42, 0.78));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .story-intro {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      font-size: 13.8px;
+      line-height: 1.7;
+    }
+    .story-intro strong { color: #BFDBFE; }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill.active {
+      background: #0D9488;
+      color: #fff;
+      border-color: #0D9488;
+    }
+
+    /* Segmented Progress & Checklist */
+    .seg-bar {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 16px;
+    }
+    .seg-bar span {
+      height: 6px;
+      flex: 1;
+      border-radius: 999px;
+      background: #E5E7EB;
+      transition: background 0.25s;
+    }
+    .seg-bar span.done { background: #7C3AED; }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--bg-app);
+      cursor: pointer;
+    }
+    .task-row:last-child { border-bottom: none; }
+    .task-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #7C3AED;
+    }
+    .task-row.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Poster Generator */
+    .poster-preview {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+      margin: 12px 0;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .primary-btn {
+      width: 100%;
+      background: #14171F;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-dots {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .theme-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .theme-dot.active { border-color: #14171F; transform: scale(1.1); }
+
+    /* Bottom Sheet Modal */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+    }
+    .backdrop.open { display: block; }
+    .sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      z-index: 100;
+      transform: translate(-50%, 110%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet.open { transform: translate(-50%, 0); }
+    .sheet textarea, .sheet input[type="text"], .sheet select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      font-size: 15px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>《失业自救指南》三版原型预览</h1>
-    <p class="sub">三版均包含全阶段核心框架、犀利大实话避坑与可交互的「现金流生存计算器」，进入任意一版后可通过顶部导航一键切换对比。</p>
-    <div class="grid">
-      <a class="card" href="v4-mobile-spaces.html" style="border: 2px solid #14171F;">
-        <div>
-          <div class="swatch" style="background: linear-gradient(90deg, #DE6262, #2563EB, #0D9488, #7C3AED);"></div>
-          <h2>版本四：卡片轮播情绪交互版（推荐）</h2>
-          <p>参考 Recent 卡片轮播 → 顶部彩色圆球导航，专为手机端打造：情绪树洞 + 现金流定心丸 + 个人时间线 + 大家共创墙 + 一键生成 3:4 图文海报。</p>
+  <div class="app">
+    <!-- Sticky Header + Morphing Orb Nav -->
+    <header class="top-header" id="topHeader">
+      <div class="header-row">
+        <div class="header-left">
+          <div class="app-title">GapShore <span style="font-weight:500;font-size:13px;color:var(--muted);">· 失业自救指南</span></div>
         </div>
-        <span class="btn">打开体验 →</span>
-      </a>
-      <a class="card" href="v1-warm-editorial.html">
-        <div>
-          <div class="swatch" style="background: linear-gradient(90deg, #1E4D40, #C85A32, #FAF7F2);"></div>
-          <h2>版本一：温暖治愈杂志风</h2>
-          <p>柔和暖米白底色 + 深墨绿与陶橙点缀，左侧目录导航 + 卡片式排版，像一份有温度的朋友手册，最有情绪安抚感。</p>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="back-hub" id="reopenWelcomeBtn" style="cursor:pointer;">初心</button>
+          <button class="back-hub" id="copySiteBtn" style="cursor:pointer;">转发</button>
+          <button class="add-btn" id="openPostSheet" title="写一句树洞或分享建议">+</button>
         </div>
-        <span class="btn">打开预览 →</span>
-      </a>
-      <a class="card" href="v2-minimal-docs.html">
-        <div>
-          <div class="swatch" style="background: linear-gradient(90deg, #111111, #666666, #E5E5E7);"></div>
-          <h2>版本二：极简黑白文档风</h2>
-          <p>类似 Notion / 现代技术博客的极致克制风格，零视觉干扰，信息扫描效率最高，方便后续不断扩充章节。</p>
+      </div>
+
+      <!-- Collapsed Orb Nav (appears smoothly when scrolling down) -->
+      <nav class="orb-nav" aria-label="板块快速切换">
+        <button class="orb-item active" data-space="mood">
+          <span class="orb grad-mood"></span>
+          <span class="orb-label">树洞</span>
+        </button>
+        <button class="orb-item" data-space="story">
+          <span class="orb grad-story"></span>
+          <span class="orb-label">过程</span>
+        </button>
+        <button class="orb-item" data-space="community">
+          <span class="orb grad-community"></span>
+          <span class="orb-label">共创</span>
+        </button>
+        <button class="orb-item" data-space="action">
+          <span class="orb grad-action"></span>
+          <span class="orb-label">行动</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Horizontal Card Carousel -->
+    <div class="carousel-wrap" id="carouselWrap">
+      <div class="carousel" id="carousel">
+        <div class="space-card grad-mood active" data-space="mood">
+          <div>
+            <div class="space-kicker">SPACE 01 · 情绪出口</div>
+            <div class="space-name">先稳住呼吸</div>
+            <div class="space-sub">心情打卡 · 匿名树洞 · 算清现金流</div>
+          </div>
+          <div class="space-foot">
+            <span id="hugTotalLabel">已有 128 次抱抱</span>
+            <span>点击进入 →</span>
+          </div>
         </div>
-        <span class="btn">打开预览 →</span>
-      </a>
-      <a class="card" href="v3-immersive-story.html">
-        <div>
-          <div class="swatch" style="background: linear-gradient(90deg, #13161C, #F59E0B, #FFFFFF);"></div>
-          <h2>版本三：沉浸式单页长文风</h2>
-          <p>深浅交替的视觉节奏、大号金句卡片与全宽暗色计算器模块，最后带“今天就做这 3 件事”打卡，最有传播张力。</p>
+
+        <div class="space-card grad-story" data-space="story">
+          <div>
+            <div class="space-kicker">SPACE 02 · 个人过程</div>
+            <div class="space-name">我的失业记录</div>
+            <div class="space-sub">历经 2 年失业期，一步步走出来</div>
+          </div>
+          <div class="space-foot">
+            <span>从 2013 大学讲起</span>
+            <span>图文连载 →</span>
+          </div>
         </div>
-        <span class="btn">打开预览 →</span>
-      </a>
+
+        <div class="space-card grad-community" data-space="community">
+          <div>
+            <div class="space-kicker">SPACE 03 · 大家共创</div>
+            <div class="space-name">过来人大实话</div>
+            <div class="space-sub">避坑经验 · 赔偿谈判 · 上岸分享</div>
+          </div>
+          <div class="space-foot">
+            <span id="guideCountLabel">4 条精选共创</span>
+            <span>我也要分享 →</span>
+          </div>
+        </div>
+
+        <div class="space-card grad-action" data-space="action">
+          <div>
+            <div class="space-kicker">SPACE 04 · 立刻行动</div>
+            <div class="space-name">今日 3 件小事</div>
+            <div class="space-sub">打破内耗 · 生成 3:4 图文分享卡片</div>
+          </div>
+          <div class="space-foot">
+            <span id="cardProgressText">0 / 3 已完成</span>
+            <div class="mini-segments" id="cardSegments">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Space Content -->
+    <main class="content">
+      <!-- SPACE 1: 情绪出口 -->
+      <section class="panel active" id="panel-mood">
+        <div class="section-head">
+          <h2>情绪出口</h2>
+          <span>你不孤单，先歇口气</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">今天你感觉怎么样？</div>
+          <div class="mood-grid">
+            <button class="mood-btn selected" data-reply="刚停下来发慌太正常了。大脑只是害怕未知——往下滑 10 秒，先把现金流算清楚，心会立刻定一半。">😣 有点慌，睡不踏实</button>
+            <button class="mood-btn" data-reply="被突然通知确实委屈，尤其是曾经那么拼过。记住：这是公司商业周期的错，不是你不够好。">😞 觉得委屈、不甘心</button>
+            <button class="mood-btn" data-reply="放空几天完全没问题！给自己 3~5 天合法“关机期”，别在情绪最低点做任何花钱的大决定。">😶 想彻底放空几天</button>
+            <button class="mood-btn" data-reply="太好了！稳住心态就是最难的一步，接下来挑一件今天最小的事去做就行。">🌤️ 慢慢稳住了</button>
+          </div>
+          <div class="mood-reply" id="moodReply">
+            刚停下来发慌太正常了。大脑只是害怕未知——往下滑 10 秒，先把现金流算清楚，心会立刻定一半。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🧮 现金流定心丸</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500;">仅本地计算</span>
+          </div>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label>可用存款（元）</label>
+              <input type="number" inputmode="numeric" id="cSavings" value="80000" />
+            </div>
+            <div class="calc-field">
+              <label>预计补偿金（元）</label>
+              <input type="number" inputmode="numeric" id="cSev" value="30000" />
+            </div>
+            <div class="calc-field">
+              <label>月最低开支（元）</label>
+              <input type="number" inputmode="numeric" id="cExp" value="5500" />
+            </div>
+            <div class="calc-field">
+              <label>月失业金/收入（元）</label>
+              <input type="number" inputmode="numeric" id="cInc" value="1800" />
+            </div>
+          </div>
+          <div class="calc-out">
+            <div>
+              <div class="small">按底线开支可稳稳撑</div>
+              <div class="big" id="cMonths">29.7 个月</div>
+            </div>
+            <button class="act-btn" style="background:rgba(255,255,255,0.16);color:#fff;" id="shareCalcBtn">生成海报</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:20px;">
+          <h2 style="font-size:18px;">匿名树洞</h2>
+          <button class="act-btn" id="openVentBtn">+ 写一句树洞</button>
+        </div>
+        <div id="ventFeed"></div>
+      </section>
+
+      <!-- SPACE 2: 我的失业过程 -->
+      <section class="panel" id="panel-story">
+        <div class="section-head">
+          <h2>我的过程 · 连载</h2>
+          <span>点击图片可看原图</span>
+        </div>
+
+        <div class="story-intro">
+          我现在已经在上班了，但我也曾经历过一段<strong>长达 2 年的失业期</strong>，最后还是一步步走了出来。<br />
+          从 2017 年陕西本科「旅游规划」毕业，到做 2 年程序员、2 年 O2O 平台城市经理，再到一家很小的互联网 ToB 公司做经理 5 年到现在——角色变换之大，连我自己回看都难以相信。这段经历，得先从大学讲起。
+        </div>
+
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-day">2013 · 序章：误打误撞的旅游规划</div>
+            <div class="tl-title">第一志愿化学，服从调剂进了第三产业</div>
+            <p class="post-body">当初报这个专业原因很简单：第一志愿填的是化学，勾选了服从调剂，机缘巧合就读了文理兼收的「旅游规划」。从就业来看其实并不乐观，毕业后大多数同学进了酒店、旅行社、少量考研去设计院，或者其他服务行业。</p>
+            <p class="post-body">但拉长时间线、撇开就业来讲，这个专业在大学里其实挺不错的。本科阶段大部分专业学到的东西都太浅太泛，而旅游专业有一个天然的 Bug——<strong>实习特别多</strong>，地点基本都是全国各大景区以及国内外五星级酒店。和现在的大学生一样，大家都喜欢趁机到各地去玩。</p>
+            <button class="share-link" data-quote="拉长时间线回头看，很多当年觉得走偏的路，后来都成了你跨界转型的底色。">🖼️ 生成图文卡片</button>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-day">2013 暑期 · 西安三桥酒厂 & 第一台小米 2S</div>
+            <div class="tl-title">月薪 1500 切包装盒，攒出当年的「性价比之王」</div>
+            <div class="tl-quote">
+              插一段回忆：高考结束暑期兼职两个月，在西安三桥一家酒厂用机器切酒包装盒，月薪 1500。调试机器的南方大哥（算是副厂长）人特别好，月薪 8000 多，对当时的我真的很震惊 🤯。他劝我上大学报相关专业，说毕业薪水很高。可惜那时候我对社会分工和经济运转的认识相当浅薄，根本没 get 到他的好意。
+            </div>
+            <p class="post-body">暑期结束到手 2800 多块，第一件事就是买手机——<strong>小米 2S</strong>，当年的性价比之王。那时雷总正搞饥饿营销，线上根本抢不到。我姐在西安建筑科技大学旁边的东鑫科贸卖 PSP 游戏机和卡带，就托人帮我买了一台，1999 加价 50。当年小米 2S 的配置，在学校里直接碾压同期一众机型。</p>
+
+            <!-- 1 主图 + 2x2 统一尺寸对比图 -->
+            <div class="photo-hero" onclick="openLightbox('assets/story/story_05.png')">
+              <img src="assets/story/story_05.png" alt="小米 2S 预约抢购页面" />
+              <div class="photo-cap">当年主角：小米 2S（1999 + 50 托人拿下）</div>
+            </div>
+            <div class="photo-grid-2">
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_01.png')">
+                <img src="assets/story/story_01.png" alt="华为 C8815" />
+                <div class="photo-cap">同期对比 · 华为 C8815</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_02.png')">
+                <img src="assets/story/story_02.png" alt="三星 S7562" />
+                <div class="photo-cap">同期对比 · 三星 S7562</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_03.png')">
+                <img src="assets/story/story_03.png" alt="联想 A820" />
+                <div class="photo-cap">同期对比 · 联想 A820</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_04.png')">
+                <img src="assets/story/story_04.png" alt="中兴 U950" />
+                <div class="photo-cap">同期对比 · 中兴 U950</div>
+              </div>
+            </div>
+            <button class="share-link" data-quote="年轻时对社会和经济运转一无所知很正常，重要的是后来每次跌倒，你都愿意重新看清世界。">🖼️ 生成图文卡片</button>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-day">2013 秋 · 大一的 QQ 空间碎片</div>
+            <div class="tl-title">那时候微信刚兴起，大家的青春还住在 QQ 里</div>
+            <p class="post-body">大一过得很快，时间线太长，只能翻出当年 QQ 空间找回那些重要的瞬间：</p>
+            <ul class="tl-list">
+              <li>在两节思修课上闷头研究《盗墓笔记》地图 😂</li>
+              <li>迷上动漫《犬夜叉》，激动见证广州恒大亚冠夺冠</li>
+              <li>买了一整盒「骨灰级」三国杀，宿舍里天天开局</li>
+              <li>高中喜欢的人送的那盆花渐渐泛白、蔫了（可惜最后走散）</li>
+              <li>手滑不小心卸载了手机 QQ，聊天记录再也找不回来</li>
+            </ul>
+
+            <!-- 3x2 严格等大网格（点击看原图） -->
+            <div class="photo-grid-3">
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_08.jpeg')">
+                <img src="assets/story/story_08.jpeg" alt="研究盗墓笔记地图" />
+                <div class="photo-cap">盗墓笔记地图</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_06.jpeg')">
+                <img src="assets/story/story_06.jpeg" alt="喜欢的动漫犬夜叉" />
+                <div class="photo-cap">犬夜叉</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_07.jpeg')">
+                <img src="assets/story/story_07.jpeg" alt="恒大亚冠夺冠" />
+                <div class="photo-cap">恒大亚冠夺冠</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_10.jpeg')">
+                <img src="assets/story/story_10.jpeg" alt="买了三国杀" />
+                <div class="photo-cap">骨灰级三国杀</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_09.jpeg')">
+                <img src="assets/story/story_09.jpeg" alt="开始泛白的花" />
+                <div class="photo-cap">那盆泛白的花</div>
+              </div>
+              <div class="photo-tile" onclick="openLightbox('assets/story/story_11.jpeg')">
+                <img src="assets/story/story_11.jpeg" alt="不小心卸载QQ" />
+                <div class="photo-cap">手滑卸载 QQ</div>
+              </div>
+            </div>
+            <button class="share-link" data-quote="翻看十年前的 QQ 空间才发现，当年以为天大的遗憾，放到更长的人生里，都只是温柔的序章。">🖼️ 生成图文卡片</button>
+          </div>
+
+          <div class="tl-item" style="border: 1.5px dashed #CBD5E1; background: #FAFBFD;">
+            <div class="tl-day">2014 年 · 未完待续</div>
+            <div class="tl-title">下一章：2014 年的大学与转折点</div>
+            <p class="post-body" style="color:var(--muted);margin-bottom:0;">发给我你接下来的回忆和照片，我会继续按同样的等大图片网格和节奏帮你接上。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPACE 3: 大家共创指南 -->
+      <section class="panel" id="panel-community">
+        <div class="section-head">
+          <h2>大家共创指南</h2>
+          <button class="act-btn" style="background:#0D9488;color:#fff;" id="openGuideBtn">+ 投稿经验</button>
+        </div>
+
+        <div class="filter-row" id="filterRow">
+          <button class="pill active" data-tag="全部">全部</button>
+          <button class="pill" data-tag="心态">心态</button>
+          <button class="pill" data-tag="避坑">避坑</button>
+          <button class="pill" data-tag="赔偿">赔偿</button>
+          <button class="pill" data-tag="上岸">上岸</button>
+        </div>
+
+        <div id="guideFeed"></div>
+      </section>
+
+      <!-- SPACE 4: 今日小行动 + 图文海报 -->
+      <section class="panel" id="panel-action">
+        <div class="section-head">
+          <h2>今日 3 件小事</h2>
+          <span id="actionProgressLabel">0 / 3 已完成</span>
+        </div>
+
+        <div class="card">
+          <div class="seg-bar" id="segBar">
+            <span></span><span></span><span></span>
+          </div>
+          <label class="task-row" data-idx="0">
+            <input type="checkbox" />
+            <span class="task-text"><strong>查一次失业金与医保</strong><br /><span style="font-size:12.5px;color:var(--muted);">打开电子社保卡，确认非本人意愿离职申领入口</span></span>
+          </label>
+          <label class="task-row" data-idx="1">
+            <input type="checkbox" />
+            <span class="task-text"><strong>出门走 30 分钟晒太阳</strong><br /><span style="font-size:12.5px;color:var(--muted);">离开卧室和屏幕，把身体从焦虑状态里拉出来</span></span>
+          </label>
+          <label class="task-row" data-idx="2">
+            <input type="checkbox" />
+            <span class="task-text"><strong>发出 3 份简历或改完一页</strong><br /><span style="font-size:12.5px;color:var(--muted);">不追求完美，今天只做最小的一步正反馈</span></span>
+          </label>
+        </div>
+
+        <div class="card" id="posterCard">
+          <div class="card-title">
+            <span>🖼️ 生成 3:4 图文分享卡片</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500;">适合朋友圈 / 小红书</span>
+          </div>
+          <textarea id="posterText" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-app);font-size:14.5px;font-family:inherit;">失业不是人生的污点，只是一次被迫踩下的急刹车。稳住心态，立刻行动。</textarea>
+          <div class="theme-dots" id="themeDots">
+            <button class="theme-dot grad-mood active" data-theme="0" title="暖橙"></button>
+            <button class="theme-dot grad-story" data-theme="1" title="深蓝"></button>
+            <button class="theme-dot grad-community" data-theme="2" title="墨绿"></button>
+            <button class="theme-dot grad-action" data-theme="3" title="暮紫"></button>
+          </div>
+          <canvas id="posterCanvas" width="900" height="1200" class="poster-preview"></canvas>
+          <button class="primary-btn" id="downloadPoster">保存图文卡片到手机 / 本地</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Sheet for Posting Vent or Community Guide -->
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="postSheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="font-size:17px;" id="sheetTitle">写一句匿名树洞</strong>
+      <button type="button" id="closeSheet" style="background:var(--bg-app);border:none;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;">×</button>
+    </div>
+    <select id="postType">
+      <option value="vent">发到「匿名树洞」（倾诉情绪）</option>
+      <option value="guide">发到「大家共创指南」（分享实操建议）</option>
+    </select>
+    <select id="postTag" style="display:none;">
+      <option value="心态">标签：心态</option>
+      <option value="避坑">标签：避坑</option>
+      <option value="赔偿">标签：赔偿</option>
+      <option value="上岸">标签：上岸</option>
+    </select>
+    <input type="text" id="postAuthor" placeholder="昵称（留空则显示：匿名同行者）" />
+    <textarea id="postContent" rows="4" placeholder="写下你现在的心情，或一条想送给后来者的大实话..."></textarea>
+    <label class="upload-box">
+      <span id="uploadLabel">📷 配一张图（可选，自动压缩，适合分享日常/天空/笔记）</span>
+      <input type="file" id="postImageInput" accept="image/*" style="display:none;" />
+    </label>
+    <img id="uploadPreview" class="upload-preview" alt="图片预览" />
+    <button class="primary-btn" id="submitPost">发布上墙（本地演示）</button>
+  </div>
+
+  <!-- Image Lightbox & Toast -->
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="大图预览" /></div>
+  <div class="toast" id="toast">已复制分享链接</div>
+
+  <!-- Welcome Manifesto Modal Card -->
+  <div class="welcome-mask" id="welcomeMask" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <div class="welcome-banner">
+        <div class="welcome-badge">🌿 GapShore · 写给点开这里的你</div>
+        <h2 id="welcomeTitle">每个人的人生都有空窗期</h2>
+      </div>
+      <div class="welcome-body">
+        <p>失业并不是丢掉所有一切，它只是一次被迫踩下的急刹车。</p>
+        <p>我也曾经历过整整 2 年的失业期，最后还是一步步走了出来。希望这里能成为你的情绪出口——先稳住心态，再迈出最小的一步。</p>
+        <p class="welcome-highlight">拥抱生活，才是我们毕生的意义。</p>
+        <div class="welcome-actions">
+          <button class="primary-btn" id="enterSiteBtn">进入 GapShore · 慢慢来</button>
+          <button class="welcome-sub-btn" id="shareWelcomeBtn">🖼️ 把这段话存成图文卡片</button>
+        </div>
+      </div>
     </div>
   </div>
+
+  <script>
+    // 0. Welcome Manifesto Card (shows on first entry per session, re-openable via "初心")
+    const welcomeMask = document.getElementById('welcomeMask');
+    const closeWelcome = () => {
+      welcomeMask.classList.remove('open');
+      sessionStorage.setItem('gapshore_welcomed', '1');
+    };
+    const openWelcome = () => welcomeMask.classList.add('open');
+    if (!sessionStorage.getItem('gapshore_welcomed')) {
+      setTimeout(openWelcome, 180);
+    }
+    document.getElementById('enterSiteBtn').addEventListener('click', closeWelcome);
+    document.getElementById('reopenWelcomeBtn').addEventListener('click', openWelcome);
+    welcomeMask.addEventListener('click', (e) => {
+      if (e.target === welcomeMask) closeWelcome();
+    });
+    document.getElementById('shareWelcomeBtn').addEventListener('click', () => {
+      closeWelcome();
+      jumpToPoster('每个人的人生都有空窗期。\n失业并不是丢掉所有一切，拥抱生活才是我们毕生的意义。');
+    });
+
+    // 1. Space Switching + Carousel-to-Orb Scroll Transition
+    const header = document.getElementById('topHeader');
+    const carouselWrap = document.getElementById('carouselWrap');
+    const carousel = document.getElementById('carousel');
+    const spaceCards = document.querySelectorAll('.space-card');
+    const orbItems = document.querySelectorAll('.orb-item');
+    const panels = document.querySelectorAll('.panel');
+
+    function setSpace(space, scrollCard = true) {
+      spaceCards.forEach(c => {
+        const isMatch = c.dataset.space === space;
+        c.classList.toggle('active', isMatch);
+        if (isMatch && scrollCard) {
+          c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+      orbItems.forEach(o => o.classList.toggle('active', o.dataset.space === space));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + space));
+    }
+
+    spaceCards.forEach(c => c.addEventListener('click', () => setSpace(c.dataset.space)));
+    orbItems.forEach(o => o.addEventListener('click', () => {
+      setSpace(o.dataset.space);
+      window.scrollTo({ top: 150, behavior: 'smooth' });
+    }));
+
+    // Scroll morph transition
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY > 115;
+      header.classList.toggle('scrolled', scrolled);
+      carouselWrap.classList.toggle('dimmed', scrolled);
+    }, { passive: true });
+
+    // 2. Mood Check-in
+    const moodBtns = document.querySelectorAll('.mood-btn');
+    const moodReply = document.getElementById('moodReply');
+    moodBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        moodBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        moodReply.textContent = btn.dataset.reply;
+      });
+    });
+
+    // 3. Cashflow Calculator
+    const cIds = ['cSavings', 'cSev', 'cExp', 'cInc'];
+    function calcCash() {
+      const [s, sev, exp, inc] = cIds.map(id => Number(document.getElementById(id).value) || 0);
+      const burn = exp - inc;
+      const out = document.getElementById('cMonths');
+      if (burn <= 0) { out.textContent = '∞ 个月'; return '收支已平衡'; }
+      const m = ((s + sev) / burn).toFixed(1);
+      out.textContent = m + ' 个月';
+      return m + ' 个月';
+    }
+    cIds.forEach(id => document.getElementById(id).addEventListener('input', calcCash));
+    calcCash();
+
+    // 4. Local-persisted Treehole & Community Guides
+    const defaultVents = [
+      { id: 1, author: '离职第 5 天', time: '10 分钟前', text: '刚才一个人去公园坐了两个小时，发现原来周三下午的阳光这么好看。虽然还是有点焦虑，但没前两天那么窒息了。', hugs: 46, liked: false },
+      { id: 2, author: '上海 · 前产品', time: '1 小时前', text: '忍住没当场签自愿离职，今天终于谈下了 N+1。谢谢之前看到的大实话，真的别为了面子丢了钱。', hugs: 82, liked: false }
+    ];
+    const defaultGuides = [
+      { id: 101, tag: '避坑', author: '过来人阿哲', text: '千万别在刚被裁的第一个月去加盟奶茶/轻资产创业，也别买几千块的“AI 转型保就业课”，焦虑时花出去的钱 99% 是学费。', likes: 94, liked: false },
+      { id: 102, tag: '赔偿', author: 'HR 朋友提醒', text: '离职证明一定核对是否写了“非因本人意愿中断就业”或“协商一致解除”，少这几个字可能领不到失业金和免费代缴医保。', likes: 71, liked: false },
+      { id: 103, tag: '心态', author: '空窗 4 个月上岸', text: '不要 24 小时挂在招聘软件上！每天只固定上午 9:30-11:30 投简历和复盘，下午把手机放一边去运动，状态会好十倍。', likes: 63, liked: false },
+      { id: 104, tag: '上岸', author: '广州前端', text: '先投 5 家不那么心仪的公司练手面试，把简历卡点暴露出来改两版，再投真正想去的公司，命中率翻倍。', likes: 55, liked: false }
+    ];
+
+    let vents = JSON.parse(localStorage.getItem('usg_vents') || 'null') || defaultVents;
+    let guides = JSON.parse(localStorage.getItem('usg_guides') || 'null') || defaultGuides;
+    let currentTag = '全部';
+
+    function renderVents() {
+      const box = document.getElementById('ventFeed');
+      box.innerHTML = vents.map(v => `
+        <div class="post-card">
+          <div class="post-meta"><span>${v.author}</span><span>${v.time}</span></div>
+          <div class="post-body">${v.text}</div>
+          ${v.image ? `<img src="${v.image}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
+          <div class="post-actions">
+            <button class="act-btn ${v.liked ? 'liked' : ''}" onclick="toggleHug(${v.id})">🫂 抱抱 ${v.hugs}</button>
+            <button class="share-link" onclick="jumpToPoster(${JSON.stringify(v.text).replace(/"/g, '&quot;')})">🖼️ 生成图文</button>
+          </div>
+        </div>
+      `).join('');
+      const totalHugs = vents.reduce((a, b) => a + b.hugs, 0);
+      document.getElementById('hugTotalLabel').textContent = `已有 ${totalHugs} 次抱抱`;
+    }
+
+    function renderGuides() {
+      const list = currentTag === '全部' ? guides : guides.filter(g => g.tag === currentTag);
+      const box = document.getElementById('guideFeed');
+      box.innerHTML = list.map(g => `
+        <div class="post-card">
+          <div class="post-meta"><span class="tag"># ${g.tag}</span><span>${g.author}</span></div>
+          <div class="post-body">${g.text}</div>
+          ${g.image ? `<img src="${g.image}" class="post-img" onclick="openLightbox(this.src)" alt="共创配图" />` : ''}
+          <div class="post-actions">
+            <button class="act-btn ${g.liked ? 'liked' : ''}" onclick="toggleLike(${g.id})">👍 实用 ${g.likes}</button>
+            <button class="share-link" onclick="jumpToPoster(${JSON.stringify(g.text).replace(/"/g, '&quot;')})">🖼️ 生成图文</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('guideCountLabel').textContent = `${guides.length} 条精选共创`;
+    }
+
+    window.toggleHug = (id) => {
+      const v = vents.find(x => x.id === id);
+      if (!v) return;
+      v.liked = !v.liked;
+      v.hugs += v.liked ? 1 : -1;
+      localStorage.setItem('usg_vents', JSON.stringify(vents));
+      renderVents();
+    };
+    window.toggleLike = (id) => {
+      const g = guides.find(x => x.id === id);
+      if (!g) return;
+      g.liked = !g.liked;
+      g.likes += g.liked ? 1 : -1;
+      localStorage.setItem('usg_guides', JSON.stringify(guides));
+      renderGuides();
+    };
+
+    document.querySelectorAll('#filterRow .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#filterRow .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        currentTag = p.dataset.tag;
+        renderGuides();
+      });
+    });
+    renderVents();
+    renderGuides();
+
+    // 5. Daily 3 Tasks Checklist + Segmented Progress
+    let taskState = JSON.parse(localStorage.getItem('usg_tasks') || '[false,false,false]');
+    const taskRows = document.querySelectorAll('.task-row');
+    function syncTasks() {
+      let done = 0;
+      taskRows.forEach((row, idx) => {
+        const cb = row.querySelector('input');
+        cb.checked = !!taskState[idx];
+        row.classList.toggle('done', !!taskState[idx]);
+        if (taskState[idx]) done++;
+      });
+      document.querySelectorAll('#segBar span').forEach((s, i) => s.classList.toggle('done', i < done));
+      document.querySelectorAll('#cardSegments span').forEach((s, i) => s.classList.toggle('done', i < done));
+      document.getElementById('actionProgressLabel').textContent = `${done} / 3 已完成`;
+      document.getElementById('cardProgressText').textContent = `${done} / 3 已完成`;
+    }
+    taskRows.forEach((row, idx) => {
+      row.querySelector('input').addEventListener('change', (e) => {
+        taskState[idx] = e.target.checked;
+        localStorage.setItem('usg_tasks', JSON.stringify(taskState));
+        syncTasks();
+      });
+    });
+    syncTasks();
+
+    // 6. 3:4 Shareable Poster Canvas Generator
+    const canvas = document.getElementById('posterCanvas');
+    const ctx = canvas.getContext('2d');
+    const posterText = document.getElementById('posterText');
+    const posterThemes = [
+      ['#FFB88C', '#DE6262', '#8E2DE2'],
+      ['#60A5FA', '#2563EB', '#1E3A8A'],
+      ['#34D399', '#0D9488', '#115E59'],
+      ['#C084FC', '#7C3AED', '#3B0764']
+    ];
+    let themeIdx = 0;
+
+    function drawPoster() {
+      const w = canvas.width, h = canvas.height;
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, posterThemes[themeIdx][0]);
+      g.addColorStop(0.55, posterThemes[themeIdx][1]);
+      g.addColorStop(1, posterThemes[themeIdx][2]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft decorative orb
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(w * 0.85, h * 0.16, 180, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White floating card
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      roundRect(ctx, 72, 130, w - 144, h - 260, 40);
+      ctx.fill();
+
+      // Header badge
+      ctx.fillStyle = posterThemes[themeIdx][1];
+      ctx.font = 'bold 28px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('GapShore · 失业自救指南', 124, 225);
+
+      // Quote mark
+      ctx.fillStyle = 'rgba(20,23,31,0.12)';
+      ctx.font = 'bold 120px Georgia, serif';
+      ctx.fillText('“', 115, 345);
+
+      // Wrapped text
+      ctx.fillStyle = '#14171F';
+      ctx.font = '600 44px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      const lines = wrapText(ctx, posterText.value.trim() || '稳住心态，立刻行动。', w - 260);
+      let y = 390;
+      lines.slice(0, 8).forEach(line => {
+        ctx.fillText(line, 126, y);
+        y += 70;
+      });
+
+      // Footer
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('GapShore · 从空窗到上岸 · 长按保存分享', 126, h - 190);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxW) {
+      const lines = [];
+      let line = '';
+      for (const ch of text) {
+        if (ch === '\n') { lines.push(line); line = ''; continue; }
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    document.querySelectorAll('#themeDots .theme-dot').forEach(d => {
+      d.addEventListener('click', () => {
+        document.querySelectorAll('#themeDots .theme-dot').forEach(x => x.classList.remove('active'));
+        d.classList.add('active');
+        themeIdx = Number(d.dataset.theme);
+        drawPoster();
+      });
+    });
+    posterText.addEventListener('input', drawPoster);
+    drawPoster();
+
+    document.getElementById('downloadPoster').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = '失业自救指南-分享卡片.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    window.jumpToPoster = (text) => {
+      posterText.value = text;
+      drawPoster();
+      setSpace('action');
+      setTimeout(() => document.getElementById('posterCard').scrollIntoView({ behavior: 'smooth' }), 120);
+    };
+
+    document.getElementById('shareCalcBtn').addEventListener('click', () => {
+      const res = calcCash();
+      jumpToPoster(`刚算清了我的现金流底线：按当前开支，我还能稳稳撑 ${res}。\n\n天塌不下来，先稳住心态，再迈出最小的一步。`);
+    });
+    document.querySelectorAll('[data-quote]').forEach(btn => {
+      btn.addEventListener('click', () => jumpToPoster(btn.dataset.quote));
+    });
+
+    // 7. Bottom Sheet Modal
+    const sheet = document.getElementById('postSheet');
+    const sheetBg = document.getElementById('sheetBackdrop');
+    const postType = document.getElementById('postType');
+    const postTag = document.getElementById('postTag');
+    function openSheet(mode) {
+      postType.value = mode;
+      postTag.style.display = mode === 'guide' ? 'block' : 'none';
+      document.getElementById('sheetTitle').textContent = mode === 'guide' ? '投稿我的自救建议' : '写一句匿名树洞';
+      sheet.classList.add('open');
+      sheetBg.classList.add('open');
+    }
+    function closeSheet() {
+      sheet.classList.remove('open');
+      sheetBg.classList.remove('open');
+    }
+    postType.addEventListener('change', () => {
+      postTag.style.display = postType.value === 'guide' ? 'block' : 'none';
+      document.getElementById('sheetTitle').textContent = postType.value === 'guide' ? '投稿我的自救建议' : '写一句匿名树洞';
+    });
+    document.getElementById('openPostSheet').addEventListener('click', () => openSheet('vent'));
+    document.getElementById('openVentBtn').addEventListener('click', () => openSheet('vent'));
+    document.getElementById('openGuideBtn').addEventListener('click', () => openSheet('guide'));
+    document.getElementById('closeSheet').addEventListener('click', closeSheet);
+    sheetBg.addEventListener('click', closeSheet);
+
+    // Image upload with client-side compression + Lightbox + Toast
+    let pendingImageData = '';
+    const postImageInput = document.getElementById('postImageInput');
+    const uploadPreview = document.getElementById('uploadPreview');
+    const uploadLabel = document.getElementById('uploadLabel');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    window.openLightbox = (src) => {
+      lightboxImg.src = src;
+      lightbox.classList.add('open');
+    };
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+    document.getElementById('copySiteBtn').addEventListener('click', async () => {
+      const shareText = '《失业自救指南》—— 先稳住心态，再迈出第一步：' + location.href;
+      try {
+        await navigator.clipboard.writeText(shareText);
+        showToast('已复制分享文案与链接');
+      } catch {
+        showToast('请点击右上角浏览器菜单转发给朋友');
+      }
+    });
+
+    postImageInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          pendingImageData = c.toDataURL('image/jpeg', 0.78);
+          uploadPreview.src = pendingImageData;
+          uploadPreview.style.display = 'block';
+          uploadLabel.textContent = '✅ 已选择图片（点击可更换）';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('submitPost').addEventListener('click', () => {
+      const text = document.getElementById('postContent').value.trim();
+      if (!text && !pendingImageData) return;
+      const author = document.getElementById('postAuthor').value.trim() || '匿名同行者';
+      if (postType.value === 'vent') {
+        vents.unshift({ id: Date.now(), author, time: '刚刚', text: text || '分享了一张此刻的照片', image: pendingImageData, hugs: 1, liked: true });
+        localStorage.setItem('usg_vents', JSON.stringify(vents));
+        renderVents();
+        setSpace('mood');
+      } else {
+        guides.unshift({ id: Date.now(), tag: postTag.value, author, text: text || '分享了一张实用配图', image: pendingImageData, likes: 1, liked: true });
+        localStorage.setItem('usg_guides', JSON.stringify(guides));
+        renderGuides();
+        setSpace('community');
+      }
+      document.getElementById('postContent').value = '';
+      postImageInput.value = '';
+      pendingImageData = '';
+      uploadPreview.style.display = 'none';
+      uploadLabel.textContent = '📷 配一张图（可选，自动压缩，适合分享日常/天空/笔记）';
+      closeSheet();
+      showToast('已发布上墙');
+    });
+  </script>
 </body>
 </html>
