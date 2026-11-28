@@ -692,6 +692,110 @@
       border-radius: 8px;
       border: 1px solid var(--border);
     }
+
+    /* Multi-emotion bar & Inline Comment Drawer */
+    .emo-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-app);
+    }
+    .emo-btn {
+      background: var(--bg-app);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .emo-btn.active {
+      background: #FFF1EE;
+      border-color: rgba(222, 98, 98, 0.35);
+      color: #C84B31;
+    }
+    body.dark .emo-btn.active {
+      background: rgba(222, 98, 98, 0.2);
+      color: #FFB88C;
+    }
+    .cmt-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .cmt-box.open { display: block; }
+    .cmt-item {
+      background: var(--bg-app);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+    .cmt-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmt-imgs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cmt-imgs img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+    .emoji-strip {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 6px;
+      flex-wrap: wrap;
+    }
+    .emoji-chip {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .cmt-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .cmt-input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .cmt-send {
+      background: var(--text);
+      color: var(--bg-app);
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     body.dark .five-btn { background: rgba(167, 139, 250, 0.18); color: #DDD6FE; }
     .started-badge {
       display: inline-block;
@@ -1929,24 +2033,132 @@
       }
     }
 
+    const openCommentIds = new Set();
+    const pendingCmtImgs = {};
+
     function renderVents() {
       const box = document.getElementById('ventFeed');
       box.innerHTML = state.vents.map(v => {
-        const liked = state.likedIds.has(v.id);
+        const hugs = v.hugs ?? v.reactions ?? 0;
+        const comforts = v.comforts ?? 0;
+        const likes = v.likes ?? 0;
+        const cmts = v.comments || [];
+        const isOpen = openCommentIds.has(v.id);
+        const imgsDraft = pendingCmtImgs[v.id] || [];
         return `
           <div class="post-card">
             <div class="post-meta"><span>${escapeHtml(v.author)}</span><span>${escapeHtml(v.timeLabel)}</span></div>
             <div class="post-body">${escapeHtml(v.content)}</div>
             ${v.image_url ? `<img src="${escapeHtml(v.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
-            <div class="post-actions">
-              <button class="act-btn ${liked ? 'liked' : ''}" onclick="reactPost(${v.id}, 'vent')">🫂 抱抱 ${v.reactions}</button>
-              <button class="share-link" data-poster-text="${escapeHtml(v.content)}">🖼️ 生成图文</button>
+            <div class="emo-bar">
+              <button class="emo-btn ${state.likedIds.has(v.id + ':hug') ? 'active' : ''}" onclick="reactVent(${v.id}, 'hug')">🫂 抱抱 ${hugs}</button>
+              <button class="emo-btn ${state.likedIds.has(v.id + ':comfort') ? 'active' : ''}" onclick="reactVent(${v.id}, 'comfort')">🤍 安慰 ${comforts}</button>
+              <button class="emo-btn ${state.likedIds.has(v.id + ':like') ? 'active' : ''}" onclick="reactVent(${v.id}, 'like')">👍 赞 ${likes}</button>
+              <button class="emo-btn" style="margin-left:auto;" onclick="toggleComments(${v.id})">💬 评论 ${cmts.length}</button>
+            </div>
+            <div class="cmt-box ${isOpen ? 'open' : ''}" id="cmt-box-${v.id}">
+              ${cmts.map(c => `
+                <div class="cmt-item">
+                  <div class="cmt-meta"><span>${escapeHtml(c.author)}</span><span>${escapeHtml(c.timeLabel)}</span></div>
+                  ${c.content ? `<div>${escapeHtml(c.content)}</div>` : ''}
+                  ${(c.images && c.images.length) ? `<div class="cmt-imgs">${c.images.map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox(this.src)" alt="评论图" />`).join('')}</div>` : ''}
+                </div>
+              `).join('')}
+              <div class="emoji-strip">
+                ${['🫂','🤍','💪','🌤️','🌿','✨','☕'].map(e => `<button type="button" class="emoji-chip" onclick="appendCmtEmoji(${v.id}, '${e}')">${e}</button>`).join('')}
+              </div>
+              ${imgsDraft.length ? `<div class="cmt-imgs" style="margin-bottom:8px;">${imgsDraft.map(u => `<img src="${u}" alt="待发图" />`).join('')}</div>` : ''}
+              <div class="cmt-input-row">
+                <input type="text" class="cmt-input" id="cmt-in-${v.id}" placeholder="写一句安慰的话..." />
+                <label class="emo-btn" style="cursor:pointer;padding:8px 10px;" title="最多选 3 张图">
+                  📷${imgsDraft.length ? imgsDraft.length : ''}
+                  <input type="file" accept="image/*" multiple style="display:none;" onchange="pickCmtImages(${v.id}, event)" />
+                </label>
+                <button type="button" class="cmt-send" onclick="submitComment(${v.id})">发送</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
-      bindPosterButtons(box);
     }
+
+    window.toggleComments = (id) => {
+      if (openCommentIds.has(id)) openCommentIds.delete(id);
+      else openCommentIds.add(id);
+      renderVents();
+    };
+
+    window.appendCmtEmoji = (id, emoji) => {
+      const inp = document.getElementById('cmt-in-' + id);
+      if (inp) { inp.value += emoji; inp.focus(); }
+    };
+
+    window.pickCmtImages = async (id, e) => {
+      const files = Array.from(e.target.files || []).slice(0, 3);
+      if (!files.length) return;
+      const arr = [];
+      for (const f of files) {
+        arr.push(await compressImgFile(f, 800));
+      }
+      pendingCmtImgs[id] = arr;
+      renderVents();
+      showToast(`已压缩选中 ${arr.length} 张图（最多 3 张）`);
+    };
+
+    window.reactVent = async (id, kind) => {
+      const key = `${id}:${kind}`;
+      if (state.likedIds.has(key)) return showToast('已经回应过啦 🤍');
+      const v = state.vents.find(x => x.id === id);
+      if (!v) return;
+      if (isStaticMode) {
+        if (kind === 'hug') { v.hugs = (v.hugs ?? v.reactions ?? 0) + 1; v.reactions = v.hugs; state.stats.totalHugs += 1; }
+        else if (kind === 'comfort') v.comforts = (v.comforts ?? 0) + 1;
+        else v.likes = (v.likes ?? 0) + 1;
+        localStorage.setItem('gs_static_vents', JSON.stringify(state.vents));
+      } else {
+        const res = await fetch(`/api/posts/${id}/react`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind })
+        });
+        if (!res.ok) return showToast('操作太快啦');
+        const d = await res.json();
+        v.hugs = d.hugs; v.reactions = d.hugs; v.comforts = d.comforts; v.likes = d.likes;
+        if (kind === 'hug') state.stats.totalHugs += 1;
+      }
+      state.likedIds.add(key);
+      localStorage.setItem('gs_liked_ids', JSON.stringify([...state.likedIds]));
+      renderVents();
+      renderStats();
+    };
+
+    window.submitComment = async (id) => {
+      const inp = document.getElementById('cmt-in-' + id);
+      const content = inp ? inp.value.trim() : '';
+      const images = pendingCmtImgs[id] || [];
+      if (!content && !images.length) return showToast('写点文字、点个表情或配张图吧');
+      const v = state.vents.find(x => x.id === id);
+      if (!v) return;
+      if (!v.comments) v.comments = [];
+
+      if (isStaticMode) {
+        v.comments.push({ id: Date.now(), author: '匿名同行者', content, images, timeLabel: '刚刚' });
+        localStorage.setItem('gs_static_vents', JSON.stringify(state.vents));
+      } else {
+        const res = await fetch(`/api/posts/${id}/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content, images })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error || '评论失败');
+        v.comments.push(data);
+      }
+      pendingCmtImgs[id] = [];
+      openCommentIds.add(id);
+      renderVents();
+      showToast('评论已发出 🤍');
+    };
 
     function renderGuides() {
       const list = state.currentTag === '全部'

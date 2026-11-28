@@ -65,6 +65,22 @@ db.exec(`
     ip TEXT DEFAULT '',
     created_at INTEGER NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS post_emotions (
+    post_id INTEGER PRIMARY KEY,
+    comforts INTEGER NOT NULL DEFAULT 0,
+    likes INTEGER NOT NULL DEFAULT 0
+  );
+
+  CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id INTEGER NOT NULL,
+    author TEXT NOT NULL,
+    content TEXT NOT NULL,
+    images_json TEXT DEFAULT '[]',
+    ip TEXT DEFAULT '',
+    created_at INTEGER NOT NULL
+  );
 `);
 
 function getKV(key, fallback) {
@@ -369,10 +385,40 @@ function formatRelTime(ts) {
 }
 
 function loadPublicData() {
+  const emoRows = db.prepare('SELECT post_id, comforts, likes FROM post_emotions').all();
+  const emoMap = new Map(emoRows.map(r => [r.post_id, r]));
+
+  const commentRows = db
+    .prepare('SELECT id, post_id, author, content, images_json, created_at FROM comments ORDER BY id ASC')
+    .all();
+  const commentMap = new Map();
+  commentRows.forEach(c => {
+    const arr = commentMap.get(c.post_id) || [];
+    arr.push({
+      id: c.id,
+      post_id: c.post_id,
+      author: c.author,
+      content: c.content,
+      images: JSON.parse(c.images_json || '[]'),
+      timeLabel: formatRelTime(c.created_at)
+    });
+    commentMap.set(c.post_id, arr);
+  });
+
   const posts = db
     .prepare('SELECT id, type, tag, author, content, image_url, reactions, created_at FROM posts ORDER BY id DESC LIMIT 120')
     .all()
-    .map(p => ({ ...p, timeLabel: formatRelTime(p.created_at) }));
+    .map(p => {
+      const em = emoMap.get(p.id) || { comforts: 0, likes: 0 };
+      return {
+        ...p,
+        hugs: p.reactions,
+        comforts: em.comforts,
+        likes: em.likes,
+        comments: commentMap.get(p.id) || [],
+        timeLabel: formatRelTime(p.created_at)
+      };
+    });
 
   const vents = posts.filter(p => p.type === 'vent');
   const guides = posts.filter(p => p.type === 'guide');
@@ -473,10 +519,71 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 429, { error: '点太快啦，慢一点~' });
       }
       const id = Number(reactMatch[1]);
-      db.prepare('UPDATE posts SET reactions = reactions + 1 WHERE id = ?').run(id);
-      const row = db.prepare('SELECT id, reactions FROM posts WHERE id = ?').get(id);
-      if (!row) return sendJson(res, 404, { error: '帖子不存在' });
-      return sendJson(res, 200, row);
+      const body = await readJsonBody(req).catch(() => ({}));
+      const kind = body.kind === 'comfort' || body.kind === 'like' ? body.kind : 'hug';
+      const exists = db.prepare('SELECT id, reactions FROM posts WHERE id = ?').get(id);
+      if (!exists) return sendJson(res, 404, { error: '帖子不存在' });
+
+      if (kind === 'hug') {
+        db.prepare('UPDATE posts SET reactions = reactions + 1 WHERE id = ?').run(id);
+      } else if (kind === 'comfort') {
+        db.prepare(
+          'INSERT INTO post_emotions (post_id, comforts, likes) VALUES (?, 1, 0) ON CONFLICT(post_id) DO UPDATE SET comforts = comforts + 1'
+        ).run(id);
+      } else if (kind === 'like') {
+        db.prepare(
+          'INSERT INTO post_emotions (post_id, comforts, likes) VALUES (?, 0, 1) ON CONFLICT(post_id) DO UPDATE SET likes = likes + 1'
+        ).run(id);
+      }
+      const pRow = db.prepare('SELECT id, reactions FROM posts WHERE id = ?').get(id);
+      const eRow = db.prepare('SELECT comforts, likes FROM post_emotions WHERE post_id = ?').get(id) || { comforts: 0, likes: 0 };
+      return sendJson(res, 200, {
+        id: pRow.id,
+        reactions: pRow.reactions,
+        hugs: pRow.reactions,
+        comforts: eRow.comforts,
+        likes: eRow.likes
+      });
+    }
+
+    const commentMatch = pathname.match(/^\/api\/posts\/(\d+)\/comments$/);
+    if (commentMatch && method === 'POST') {
+      const ip = getClientIp(req);
+      if (!checkRateLimit(`comment:${ip}`, 10, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { error: '评论太频繁啦，稍等几分钟再发吧' });
+      }
+      const postId = Number(commentMatch[1]);
+      const exists = db.prepare('SELECT id FROM posts WHERE id = ?').get(postId);
+      if (!exists) return sendJson(res, 404, { error: '树洞不存在' });
+
+      const body = await readJsonBody(req, 10 * 1024 * 1024);
+      const content = String(body.content || '').trim().slice(0, 400);
+      const images = Array.isArray(body.images) ? body.images.slice(0, 3) : [];
+      if (!content && images.length === 0) {
+        return sendJson(res, 400, { error: '写点文字、点个表情或配张图再发送吧' });
+      }
+      if (containsSpam(content)) {
+        return sendJson(res, 400, { error: '内容触发了防广告过滤，请调整后再试' });
+      }
+      const savedUrls = [];
+      images.forEach(d => {
+        const u = saveBase64Image(d);
+        if (u) savedUrls.push(u);
+      });
+      const now = Date.now();
+      const author = '匿名同行者';
+      const ins = db
+        .prepare('INSERT INTO comments (post_id, author, content, images_json, ip, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(postId, author, content, JSON.stringify(savedUrls), ip, now);
+
+      return sendJson(res, 201, {
+        id: Number(ins.lastInsertRowid),
+        post_id: postId,
+        author,
+        content,
+        images: savedUrls,
+        timeLabel: '刚刚'
+      });
     }
 
     if (pathname === '/api/long-posts' && method === 'POST') {
