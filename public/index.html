@@ -2207,6 +2207,7 @@
     }
 
     const openCommentIds = new Set();
+    const openComposerIds = new Set();
     const pendingCmtImgs = {};
 
     const LIFE_HUES = [
@@ -2255,6 +2256,7 @@
         const heatScore = hugs + comforts + likes + cmts.length * 3;
         const cardStyle = getVentColorStyle(v.id, heatScore, vtag);
         const isOpen = openCommentIds.has(v.id);
+        const isComposing = openComposerIds.has(v.id);
         const imgsDraft = pendingCmtImgs[v.id] || [];
         return `
           <div class="post-card" style="${cardStyle}">
@@ -2273,25 +2275,29 @@
               <button class="emo-btn" onclick="toggleComments(${v.id})">💬 ${cmts.length}</button>
             </div>
             <div class="cmt-box ${isOpen ? 'open' : ''}" id="cmt-box-${v.id}">
-              ${cmts.map(c => `
+              ${cmts.length ? cmts.map(c => `
                 <div class="cmt-item">
                   <div class="cmt-meta"><span>${escapeHtml(c.author)}</span><span>${escapeHtml(c.timeLabel)}</span></div>
                   ${c.content ? `<div>${escapeHtml(c.content)}</div>` : ''}
                   ${(c.images && c.images.length) ? `<div class="cmt-imgs">${c.images.map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox(this.src)" alt="评论图" />`).join('')}</div>` : ''}
                 </div>
-              `).join('')}
-              <div class="emoji-strip">
-                ${['🫂','🤍','💪','🌤️','🌿','✨'].map(e => `<button type="button" class="emoji-chip" onclick="appendCmtEmoji(${v.id}, '${e}')">${e}</button>`).join('')}
-              </div>
-              ${imgsDraft.length ? `<div class="cmt-imgs" style="margin-bottom:8px;">${imgsDraft.map(u => `<img src="${u}" alt="待发图" />`).join('')}</div>` : ''}
-              <div class="cmt-input-row">
-                <input type="text" class="cmt-input" id="cmt-in-${v.id}" placeholder="写一句安慰的话..." />
-                <label class="emo-btn" style="cursor:pointer;padding:8px 10px;" title="最多选 3 张图">
-                  📷${imgsDraft.length ? imgsDraft.length : ''}
-                  <input type="file" accept="image/*" multiple style="display:none;" onchange="pickCmtImages(${v.id}, event)" />
-                </label>
-                <button type="button" class="cmt-send" onclick="submitComment(${v.id})">发送</button>
-              </div>
+              `).join('') : `<div style="font-size:12.5px;color:var(--muted);padding:4px 2px 8px;">还没有评论，来做第一个回应的人吧 🤍</div>`}
+              ${!isComposing ? `
+                <button type="button" class="emo-btn" style="width:100%;margin-top:4px;padding:7px;text-align:center;color:var(--muted);" onclick="openCommentComposer(${v.id})">✏️ 我也写一句...</button>
+              ` : `
+                <div class="emoji-strip">
+                  ${['🫂','🤍','💪','🌤️','🌿','✨'].map(e => `<button type="button" class="emoji-chip" onclick="appendCmtEmoji(${v.id}, '${e}')">${e}</button>`).join('')}
+                </div>
+                ${imgsDraft.length ? `<div class="cmt-imgs" style="margin-bottom:8px;">${imgsDraft.map(u => `<img src="${u}" alt="待发图" />`).join('')}</div>` : ''}
+                <div class="cmt-input-row">
+                  <input type="text" class="cmt-input" id="cmt-in-${v.id}" placeholder="写一句安慰的话..." />
+                  <label class="emo-btn" style="cursor:pointer;padding:8px 10px;" title="最多选 3 张图">
+                    📷${imgsDraft.length ? imgsDraft.length : ''}
+                    <input type="file" accept="image/*" multiple style="display:none;" onchange="pickCmtImages(${v.id}, event)" />
+                  </label>
+                  <button type="button" class="cmt-send" onclick="submitComment(${v.id})">发送</button>
+                </div>
+              `}
             </div>
           </div>
         `;
@@ -2299,9 +2305,22 @@
     }
 
     window.toggleComments = (id) => {
-      if (openCommentIds.has(id)) openCommentIds.delete(id);
-      else openCommentIds.add(id);
+      if (openCommentIds.has(id)) {
+        openCommentIds.delete(id);
+        openComposerIds.delete(id);
+      } else {
+        openCommentIds.add(id);
+      }
       renderVents();
+    };
+
+    window.openCommentComposer = (id) => {
+      openComposerIds.add(id);
+      renderVents();
+      setTimeout(() => {
+        const inp = document.getElementById('cmt-in-' + id);
+        if (inp) inp.focus();
+      }, 30);
     };
 
     window.appendCmtEmoji = (id, emoji) => {
@@ -2372,6 +2391,7 @@
       }
       pendingCmtImgs[id] = [];
       openCommentIds.add(id);
+      openComposerIds.delete(id);
       renderVents();
       showToast('评论已发出 🤍');
     };
