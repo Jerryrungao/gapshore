@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>失业自救指南 · 极简黑白文档风</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F7F7F8;
+      --text: #111111;
+      --muted: #666666;
+      --border: #E5E5E7;
+      --accent: #111111;
+      --danger-bg: #FFF5F5;
+      --danger-border: #E53E3E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo { font-weight: 700; font-size: 14.5px; letter-spacing: -0.2px; white-space: nowrap; }
+    .switcher {
+      display: flex;
+      gap: 6px;
+      font-size: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .switcher::-webkit-scrollbar { display: none; }
+    .switcher a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .switcher a.active {
+      background: var(--text);
+      color: #fff;
+    }
+    .switcher a:hover:not(.active) {
+      background: var(--subtle);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px 24px 80px;
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 76px;
+      align-self: start;
+      border-right: 1px solid var(--border);
+      padding-right: 20px;
+    }
+    .toc-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 6px 0;
+      transition: color 0.15s;
+    }
+    .toc a:hover { color: var(--text); font-weight: 600; }
+
+    article { max-width: 720px; }
+    .doc-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+    .lead {
+      font-size: 17px;
+      color: #333;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    section { margin-bottom: 44px; }
+    h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--subtle);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    p { margin-bottom: 12px; color: #2B2B2B; }
+    ul { padding-left: 20px; margin-bottom: 14px; }
+    li { margin-bottom: 8px; color: #2B2B2B; }
+
+    .callout {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    .callout.warn {
+      background: var(--danger-bg);
+      border-color: #FED7D7;
+      border-left: 3px solid var(--danger-border);
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    /* Minimal Calculator */
+    .calc-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      background: var(--subtle);
+    }
+    .calc-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .calc-box label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .calc-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D4D4D8;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .calc-box input:focus { outline: 2px solid #111; border-color: #111; }
+    .calc-bar {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .calc-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .calc-tip { font-size: 13.5px; color: var(--muted); max-width: 440px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .mini-card strong { display: block; margin-bottom: 6px; font-size: 14.5px; }
+    .mini-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+    .mobile-pills { display: none; }
+
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; gap: 16px; padding: 16px 16px 72px; }
+      nav.toc { display: none; }
+      h1 { font-size: 27px; }
+      h2 { font-size: 19px; }
+      .lead { font-size: 15.5px; padding-bottom: 20px; margin-bottom: 24px; }
+      .calc-row, .two-col { grid-template-columns: 1fr; }
+      .mobile-pills {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 10px 16px;
+        background: var(--subtle);
+        border-bottom: 1px solid var(--border);
+        scrollbar-width: none;
+      }
+      .mobile-pills::-webkit-scrollbar { display: none; }
+      .mobile-pills a {
+        text-decoration: none;
+        font-size: 13px;
+        color: var(--text);
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 5px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">失业自救指南 / Guide</div>
+    <div class="switcher">
+      <a href="v1-warm-editorial.html">版本一：温暖杂志风</a>
+      <a href="v2-minimal-docs.html" class="active">版本二：极简文档风</a>
+      <a href="v3-immersive-story.html">版本三：沉浸长文风</a>
+    </div>
+  </header>
+
+  <div class="mobile-pills">
+    <a href="#s1">01 离场谈判</a>
+    <a href="#calc">🧮 现金流计算器</a>
+    <a href="#s2">02 稳住心态</a>
+    <a href="#s3">03 避坑节奏</a>
+    <a href="#s4">04 重新出发</a>
+  </div>
+
+  <div class="shell">
+    <nav class="toc">
+      <div class="toc-label">目录导航</div>
+      <a href="#s1">01. 裁员前兆与离场谈判</a>
+      <a href="#calc">工具. 现金流生存计算器</a>
+      <a href="#s2">02. 前 7 天：稳住心态</a>
+      <a href="#s3">03. 空窗期：避坑与节奏</a>
+      <a href="#s4">04. 重新出发：小步行动</a>
+    </nav>
+
+    <article>
+      <div class="doc-meta">个人经验笔记 · 全阶段实操 · 核心原则：心态 + 行动</div>
+      <h1>失业自救指南</h1>
+      <p class="lead">失业不是污点，只是一次被迫踩下的急刹车。这篇文档不讲空泛鸡汤，只写最直接的大实话和立刻能做的动作。</p>
+
+      <section id="s1">
+        <h2><span class="num">01</span> 裁员前兆与离场谈判</h2>
+        <p>当你察觉核心工作被移交、突然被严查考勤或无故打低绩效时，别急着吵架，先把工作成果、沟通记录和考勤截图备份好。</p>
+        <div class="callout warn">
+          <div class="callout-title">大实话：别为“体面”放弃应得的钱</div>
+          <ul>
+            <li>不要当场签任何协议，礼貌带回去核对一夜。</li>
+            <li>“主动离职对背调好”是常见话术，正常经济性裁员不会毁掉你的简历，放弃 N+1 才最亏。</li>
+            <li>离职证明务必写明<strong>非因本人意愿中断就业</strong>或协商一致解除，否则会影响领失业金。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="calc">
+        <h2><span class="num">TOOL</span> 现金流生存计算器</h2>
+        <div class="calc-box">
+          <p style="font-size:14px;color:var(--muted);margin-bottom:4px;">把模糊的焦虑变成具体月数（纯本地计算，不上传数据）</p>
+          <div class="calc-row">
+            <div>
+              <label>可用现金存款（元）</label>
+              <input type="number" inputmode="numeric" id="savings" value="80000" step="1000" />
+            </div>
+            <div>
+              <label>预计离职补偿金（元）</label>
+              <input type="number" inputmode="numeric" id="severance" value="30000" step="1000" />
+            </div>
+            <div>
+              <label>每月最低刚性开支（元）</label>
+              <input type="number" inputmode="numeric" id="expense" value="5500" step="100" />
+            </div>
+            <div>
+              <label>每月失业金 / 过渡收入（元）</label>
+              <input type="number" inputmode="numeric" id="income" value="1800" step="100" />
+            </div>
+          </div>
+          <div class="calc-bar">
+            <div class="calc-val" id="monthsOut">29.7 个月</div>
+            <div class="calc-tip" id="adviceOut">安全垫很足，先踏实休息几天再按节奏出发。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s2">
+        <h2><span class="num">02</span> 落地前 7 天：先稳住心态</h2>
+        <p>裁员是商业周期的结果，不是对你个人价值的否定。允许自己放空 3～5 天，不要在情绪最低点做重大决策。</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <strong>心态底线</strong>
+            <p>摆脱失业羞耻感，和家人坦诚对齐现状，停止 24 小时刷招聘软件自我折磨。</p>
+          </div>
+          <div class="mini-card">
+            <strong>前 7 天必做</strong>
+            <p>申领失业保险金（通常同步代缴职工医保）、清理非必要自动扣费订阅、确认赔偿到账日。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="s3">
+        <h2><span class="num">03</span> 空窗期：避开最贵的 3 个坑</h2>
+        <div class="callout warn">
+          <div class="callout-title">空窗期绝对不要冲动做的事</div>
+          <ul>
+            <li><strong>拿赔偿金冲动创业/加盟</strong>：焦虑时最容易被“轻资产副业”割韭菜，守住本金就是赢。</li>
+            <li><strong>花大钱买高价转型课</strong>：大部分高价课卖的是焦虑解药，优先用免费资料和动手项目验证。</li>
+            <li><strong>彻底昼夜颠倒</strong>：作息一乱，信心会在 7 天内崩塌。固定起床时间，每天出门走 30 分钟。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="s4">
+        <h2><span class="num">04</span> 重新出发：行动先于完美</h2>
+        <div class="callout">
+          <div class="callout-title">打破内耗的最小行动法则</div>
+          <p style="margin-bottom:0;">别等“简历完美了、技能全会了”再投。<strong>本周先投 5 家练手</strong>，用真实面试反馈校准方向；下一份工作可以是“阶段性过渡”，先恢复现金流和掌控感，再谈长期跃迁。</p>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    const ids = ['savings', 'severance', 'expense', 'income'];
+    function update() {
+      const [s, sev, exp, inc] = ids.map(i => Number(document.getElementById(i).value) || 0);
+      const burn = exp - inc;
+      const out = document.getElementById('monthsOut');
+      const tip = document.getElementById('adviceOut');
+      if (burn <= 0) {
+        out.textContent = '∞ 个月';
+        tip.textContent = '过渡收入已覆盖基础开支，完全可以按自己的节奏慢慢选。';
+        return;
+      }
+      const m = (s + sev) / burn;
+      out.textContent = m.toFixed(1) + ' 个月';
+      if (m >= 12) tip.textContent = '现金流非常充裕（12个月+），不急着接烂 Offer，先调好状态。';
+      else if (m >= 6) tip.textContent = '安全垫稳健（6~12个月），按周推进复盘与高质量投递。';
+      else if (m >= 3) tip.textContent = '需要紧凑推进（3~6个月），砍掉冗余支出，本周开始投递拿反馈。';
+      else tip.textContent = '现金流偏紧（<3个月），第一优先级是快速恢复现金流，先行动再优化。';
+    }
+    ids.forEach(i => document.getElementById(i).addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>

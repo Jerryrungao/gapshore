@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《失业自救指南》三版视觉方案对比</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #F4F5F7;
+      color: #1A1D23;
+      padding: 48px 24px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 30px; margin-bottom: 10px; }
+    .sub { color: #5C6470; margin-bottom: 36px; font-size: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    .swatch {
+      height: 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 19px; margin-bottom: 10px; }
+    .card p { font-size: 14px; color: #5C6470; margin-bottom: 20px; }
+    .btn {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>《失业自救指南》三版原型预览</h1>
+    <p class="sub">三版均包含全阶段核心框架、犀利大实话避坑与可交互的「现金流生存计算器」，进入任意一版后可通过顶部导航一键切换对比。</p>
+    <div class="grid">
+      <a class="card" href="v4-mobile-spaces.html" style="border: 2px solid #14171F;">
+        <div>
+          <div class="swatch" style="background: linear-gradient(90deg, #DE6262, #2563EB, #0D9488, #7C3AED);"></div>
+          <h2>版本四：卡片轮播情绪交互版（推荐）</h2>
+          <p>参考 Recent 卡片轮播 → 顶部彩色圆球导航，专为手机端打造：情绪树洞 + 现金流定心丸 + 个人时间线 + 大家共创墙 + 一键生成 3:4 图文海报。</p>
+        </div>
+        <span class="btn">打开体验 →</span>
+      </a>
+      <a class="card" href="v1-warm-editorial.html">
+        <div>
+          <div class="swatch" style="background: linear-gradient(90deg, #1E4D40, #C85A32, #FAF7F2);"></div>
+          <h2>版本一：温暖治愈杂志风</h2>
+          <p>柔和暖米白底色 + 深墨绿与陶橙点缀，左侧目录导航 + 卡片式排版，像一份有温度的朋友手册，最有情绪安抚感。</p>
+        </div>
+        <span class="btn">打开预览 →</span>
+      </a>
+      <a class="card" href="v2-minimal-docs.html">
+        <div>
+          <div class="swatch" style="background: linear-gradient(90deg, #111111, #666666, #E5E5E7);"></div>
+          <h2>版本二：极简黑白文档风</h2>
+          <p>类似 Notion / 现代技术博客的极致克制风格，零视觉干扰，信息扫描效率最高，方便后续不断扩充章节。</p>
+        </div>
+        <span class="btn">打开预览 →</span>
+      </a>
+      <a class="card" href="v3-immersive-story.html">
+        <div>
+          <div class="swatch" style="background: linear-gradient(90deg, #13161C, #F59E0B, #FFFFFF);"></div>
+          <h2>版本三：沉浸式单页长文风</h2>
+          <p>深浅交替的视觉节奏、大号金句卡片与全宽暗色计算器模块，最后带“今天就做这 3 件事”打卡，最有传播张力。</p>
+        </div>
+        <span class="btn">打开预览 →</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

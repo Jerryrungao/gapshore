@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GapShore 管理后台</title>
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --card: #FFFFFF;
+      --text: #14171F;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --danger: #DC2626;
+      --primary: #14171F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.6;
+      padding: 16px 14px 60px;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .topbar h1 { font-size: 19px; font-weight: 800; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.danger { background: #FEF2F2; color: var(--danger); border-color: #FECACA; }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FAFAFB;
+      font-size: 15px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+
+    .item-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .thumb {
+      max-width: 120px;
+      max-height: 90px;
+      border-radius: 8px;
+      margin: 6px 0;
+      display: block;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .multi-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .multi-preview img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 24px;
+      transform: translateX(-50%);
+      background: #14171F; color: #fff;
+      padding: 8px 18px; border-radius: 999px;
+      font-size: 13px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>⚙️ GapShore 管理后台</h1>
+      <div style="display:flex;gap:8px;">
+        <a href="/" class="btn">← 返回前台</a>
+        <button class="btn" id="logoutBtn" style="display:none;">退出</button>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="card" id="loginCard">
+      <h2 style="font-size:16px;margin-bottom:10px;">管理员登录</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">默认密码为 <code>gapshore2026</code>（部署时可通过环境变量 <code>ADMIN_PASSWORD</code> 修改）。</p>
+      <input type="password" id="pwdInput" placeholder="请输入管理密码" />
+      <button class="btn primary" style="width:100%;padding:11px;" id="loginBtn">登录后台</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dash" style="display:none;">
+      <div class="card" id="statSummary" style="font-size:13.5px;color:var(--muted);"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="posts">树洞与共创管理</button>
+        <button class="tab" data-tab="stories">个人连载发布</button>
+        <button class="tab" data-tab="settings">联系与赞赏设置</button>
+      </div>
+
+      <!-- Tab 1: Posts -->
+      <div class="panel active" id="tab-posts">
+        <div class="card">
+          <h3 style="font-size:15.5px;margin-bottom:8px;">全部树洞与共创（先发后审 · 一键删除）</h3>
+          <div id="adminPostList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Stories -->
+      <div class="panel" id="tab-stories">
+        <div class="card">
+          <h3 style="font-size:15.5px;margin-bottom:12px;" id="storyFormTitle">发布新连载章节</h3>
+          <input type="hidden" id="editStoryId" />
+          <label>时间 / 阶段标签（例如：2014 年 · 大二转折）</label>
+          <input type="text" id="stDay" placeholder="2014 年 · 大二与新方向" />
+          <label>章节标题</label>
+          <input type="text" id="stTitle" placeholder="这一年发生的关键事情" />
+          <label>正文内容（直接换行即可分段）</label>
+          <textarea id="stBody" rows="5" placeholder="像聊天一样写下你的真实经历..."></textarea>
+          <label>金句（可选，填了会在章节下显示「生成图文卡片」按钮）</label>
+          <input type="text" id="stQuote" placeholder="一句想送给大家的大实话" />
+          <label>配图网格列数（横图推荐 2 列，竖屏截图推荐 3 列）</label>
+          <select id="stCols">
+            <option value="3">3 列等大网格（适合 3/6/9 张竖图）</option>
+            <option value="2">2 列等大网格（适合 2/4 张横图）</option>
+          </select>
+          <label>批量上传配图（可选，自动统一压缩成等大网格）</label>
+          <input type="file" id="stFiles" accept="image/*" multiple style="margin-bottom:10px;" />
+          <div class="multi-preview" id="stPreview"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn primary" id="saveStoryBtn" style="flex:1;padding:11px;">保存并发布章节</button>
+            <button class="btn" id="resetStoryBtn">清空表单</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15.5px;margin-bottom:8px;">已发布的连载章节</h3>
+          <div id="adminStoryList"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Settings -->
+      <div class="panel" id="tab-settings">
+        <div class="card">
+          <h3 style="font-size:15.5px;margin-bottom:12px;">联系作者 & 赞赏码设置</h3>
+          <label>联系邮箱</label>
+          <input type="text" id="setEmail" />
+          <label>小红书说明</label>
+          <input type="text" id="setXhs" />
+          <label>公众号说明</label>
+          <input type="text" id="setWechat" />
+          <label>赞赏弹窗文案</label>
+          <textarea id="setTipNote" rows="3"></textarea>
+          <label>上传微信 / 支付宝赞赏码图片（可选）</label>
+          <input type="file" id="setQrFile" accept="image/*" style="margin-bottom:10px;" />
+          <img id="setQrPreview" class="thumb" style="display:none;" alt="赞赏码预览" />
+          <button class="btn primary" id="saveSettingsBtn" style="width:100%;padding:11px;margin-top:8px;">保存站点设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let adminData = null;
+    let newStoryImages = [];
+    let existingStoryImages = [];
+    let newQrData = '';
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    function compressFile(file, maxW = 1000) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    async function loadOverview() {
+      const res = await fetch('/api/admin/overview');
+      if (res.status === 401) {
+        document.getElementById('loginCard').style.display = 'block';
+        document.getElementById('dash').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+        return;
+      }
+      adminData = await res.json();
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('dash').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+
+      const st = adminData.stats;
+      document.getElementById('statSummary').innerHTML =
+        `总访问：<strong>${st.visits}</strong> · 树洞：<strong>${st.ventCount}</strong> · 共创：<strong>${st.guideCount}</strong> · 累计抱抱：<strong>${st.totalHugs}</strong>`;
+
+      const allPosts = [...adminData.vents, ...adminData.guides].sort((a, b) => b.id - a.id);
+      document.getElementById('adminPostList').innerHTML = allPosts.map(p => `
+        <div class="item-row">
+          <div class="item-head">
+            <span>${p.type === 'vent' ? '🟠 树洞' : '🟢 共创 #' + esc(p.tag)} · ${esc(p.author)} · ${esc(p.timeLabel)}</span>
+            <button class="btn danger" onclick="deletePost(${p.id})">删除</button>
+          </div>
+          <div>${esc(p.content)}</div>
+          ${p.image_url ? `<img src="${esc(p.image_url)}" class="thumb" />` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('adminStoryList').innerHTML = adminData.stories.map(s => `
+        <div class="item-row">
+          <div class="item-head">
+            <span><strong>${esc(s.day_label)}</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" onclick="editStory(${s.id})">编辑</button>
+              <button class="btn danger" onclick="deleteStory(${s.id})">删除</button>
+            </div>
+          </div>
+          <div style="font-weight:700;margin-bottom:4px;">${esc(s.title)}</div>
+          <div style="font-size:13px;color:var(--muted);">${esc(s.body.slice(0, 90))}...</div>
+        </div>
+      `).join('');
+
+      const set = adminData.settings || {};
+      document.getElementById('setEmail').value = set.contactEmail || '';
+      document.getElementById('setXhs').value = set.contactXhs || '';
+      document.getElementById('setWechat').value = set.contactWechat || '';
+      document.getElementById('setTipNote').value = set.tipNote || '';
+      const qrPrev = document.getElementById('setQrPreview');
+      if (set.tipQrImage) {
+        qrPrev.src = set.tipQrImage;
+        qrPrev.style.display = 'block';
+      }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const password = document.getElementById('pwdInput').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      if (!res.ok) return toast('密码错误');
+      toast('登录成功');
+      loadOverview();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      loadOverview();
+    });
+
+    window.deletePost = async (id) => {
+      if (!confirm('确认删除这条内容？')) return;
+      await fetch(`/api/admin/posts/${id}`, { method: 'DELETE' });
+      toast('已删除');
+      loadOverview();
+    };
+
+    window.editStory = (id) => {
+      const s = adminData.stories.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('storyFormTitle').textContent = '编辑连载章节 #' + id;
+      document.getElementById('editStoryId').value = id;
+      document.getElementById('stDay').value = s.day_label;
+      document.getElementById('stTitle').value = s.title;
+      document.getElementById('stBody').value = s.body;
+      document.getElementById('stQuote').value = s.quote || '';
+      document.getElementById('stCols').value = String(s.grid_cols || 3);
+      existingStoryImages = s.images || [];
+      newStoryImages = [];
+      renderStoryPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteStory = async (id) => {
+      if (!confirm('确认删除这个连载章节？')) return;
+      await fetch(`/api/admin/stories/${id}`, { method: 'DELETE' });
+      toast('章节已删除');
+      loadOverview();
+    };
+
+    function renderStoryPreview() {
+      const box = document.getElementById('stPreview');
+      const urls = [...existingStoryImages.map(i => i.url), ...newStoryImages.map(i => i.data)];
+      box.innerHTML = urls.map(u => `<img src="${u}" />`).join('');
+    }
+
+    document.getElementById('stFiles').addEventListener('change', async e => {
+      newStoryImages = [];
+      for (const f of Array.from(e.target.files || [])) {
+        const data = await compressFile(f, 1000);
+        newStoryImages.push({ data, caption: '' });
+      }
+      renderStoryPreview();
+    });
+
+    function resetStoryForm() {
+      document.getElementById('storyFormTitle').textContent = '发布新连载章节';
+      document.getElementById('editStoryId').value = '';
+      document.getElementById('stDay').value = '';
+      document.getElementById('stTitle').value = '';
+      document.getElementById('stBody').value = '';
+      document.getElementById('stQuote').value = '';
+      document.getElementById('stFiles').value = '';
+      existingStoryImages = [];
+      newStoryImages = [];
+      renderStoryPreview();
+    }
+    document.getElementById('resetStoryBtn').addEventListener('click', resetStoryForm);
+
+    document.getElementById('saveStoryBtn').addEventListener('click', async () => {
+      const id = document.getElementById('editStoryId').value;
+      const payload = {
+        id: id ? Number(id) : undefined,
+        day_label: document.getElementById('stDay').value,
+        title: document.getElementById('stTitle').value,
+        body: document.getElementById('stBody').value,
+        quote: document.getElementById('stQuote').value,
+        grid_cols: Number(document.getElementById('stCols').value),
+        existingImages: existingStoryImages,
+        newImages: newStoryImages
+      };
+      const res = await fetch('/api/admin/stories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || '保存失败');
+      toast('章节已保存并同步到前台！');
+      resetStoryForm();
+      loadOverview();
+    });
+
+    document.getElementById('setQrFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      newQrData = await compressFile(f, 600);
+      const prev = document.getElementById('setQrPreview');
+      prev.src = newQrData;
+      prev.style.display = 'block';
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contactEmail: document.getElementById('setEmail').value,
+          contactXhs: document.getElementById('setXhs').value,
+          contactWechat: document.getElementById('setWechat').value,
+          tipNote: document.getElementById('setTipNote').value,
+          tipQrImageData: newQrData
+        })
+      });
+      if (!res.ok) return toast('保存失败');
+      newQrData = '';
+      toast('站点设置已更新');
+      loadOverview();
+    });
+
+    loadOverview();
+  </script>
+</body>
+</html>

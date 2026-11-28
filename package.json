@@ -1,0 +1,12 @@
+{
+  "name": "gapshore",
+  "version": "1.0.0",
+  "description": "GapShore · 失业自救指南 — 轻量零依赖全栈网站 (Node.js + SQLite)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,6 @@
+# 将下面的 gapshore.me 替换为你买好的正式域名
+# Caddy 会自动申请并续期免费 Let's Encrypt HTTPS 证书
+gapshore.me, www.gapshore.me {
+    encode gzip zstd
+    reverse_proxy 127.0.0.1:3000
+}
