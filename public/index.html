@@ -1370,13 +1370,13 @@
 
         <div class="space-card grad-story" data-space="story">
           <div>
-            <div class="space-kicker">SPACE 04 · 个人连载</div>
+            <div class="space-kicker">SPACE 04 · 秩序足迹</div>
             <div class="space-name">记录</div>
-            <div class="space-sub">历经 2 年失业期，一步步走出来</div>
+            <div class="space-sub">每日行动日志 · 实拍打卡 · 投递复盘</div>
           </div>
           <div class="space-foot">
-            <span id="storyCountLabel">从 2013 大学讲起</span>
-            <span>图文连载 →</span>
+            <span id="storyCountLabel">已记录 1 天秩序</span>
+            <span>查看足迹 →</span>
           </div>
         </div>
       </div>
@@ -1446,17 +1446,39 @@
         </div>
       </section>
 
-      <!-- SPACE 2 -->
+      <!-- SPACE 4 (Tab: 记录): 每日行动记录与生活秩序足迹 -->
       <section class="panel" id="panel-story">
         <div class="section-head">
-          <h2>我的过程 · 连载</h2>
-          <span>点击图片看原图</span>
+          <h2>每日行动记录</h2>
+          <span>只记录可控的正反馈</span>
         </div>
-        <div class="story-intro">
-          我现在已经在上班了，但我也曾经历过一段<strong>长达 2 年的失业期</strong>，最后还是一步步走了出来。<br />
-          从 2017 年陕西本科「旅游规划」毕业，到做 2 年程序员、2 年 O2O 平台城市经理，再到一家很小的互联网 ToB 公司做经理 5 年到现在——角色变换之大，连我自己回看都难以相信。这段经历，得先从大学讲起。
+
+        <div class="card">
+          <div class="rev-grid" style="margin-bottom:0;">
+            <div class="rev-stat"><strong id="recDays">1</strong><span>累计行动天</span></div>
+            <div class="rev-stat"><strong id="recDone">0</strong><span>完成小事数</span></div>
+            <div class="rev-stat"><strong id="recAnchors">0</strong><span>秩序锚点次</span></div>
+          </div>
         </div>
-        <div class="timeline" id="storyTimeline"></div>
+
+        <div class="section-head" style="margin-top:16px;">
+          <h2 style="font-size:17px;">📅 每日秩序时间轴</h2>
+          <button class="act-btn" id="shareTodayRecordBtn">🖼️ 今日记录海报</button>
+        </div>
+        <div class="timeline" id="dailyRecordTimeline"></div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title">
+            <span>📊 投递与面试复盘</span>
+            <button class="act-btn" id="openLogBtn" style="font-size:12px;">+ 记投递/面试</button>
+          </div>
+          <div class="rev-grid">
+            <div class="rev-stat"><strong id="revDays">1</strong><span>守住底线天</span></div>
+            <div class="rev-stat"><strong id="revApps">0</strong><span>精准投递数</span></div>
+            <div class="rev-stat"><strong id="revNotes">0</strong><span>复盘笔记数</span></div>
+          </div>
+          <div id="appLogList"></div>
+        </div>
       </section>
 
       <!-- SPACE 3 -->
@@ -1533,21 +1555,7 @@
           <div id="mainlineList"></div>
         </div>
 
-        <!-- 3. Controlled-Input Review & Application Log -->
-        <div class="card">
-          <div class="card-title">
-            <span>📊 可控输入复盘</span>
-            <button class="act-btn" id="openLogBtn" style="font-size:12px;">+ 记投递/面试</button>
-          </div>
-          <div class="rev-grid">
-            <div class="rev-stat"><strong id="revDays">1</strong><span>守住底线天</span></div>
-            <div class="rev-stat"><strong id="revApps">0</strong><span>精准投递数</span></div>
-            <div class="rev-stat"><strong id="revNotes">0</strong><span>复盘笔记数</span></div>
-          </div>
-          <div id="appLogList"></div>
-        </div>
-
-        <!-- 4. 3:4 Shareable Poster -->
+        <!-- 3. 3:4 Shareable Poster -->
         <div class="card" id="posterCard">
           <div class="card-title">
             <span>🖼️ 生成 3:4 图文分享卡片</span>
@@ -1947,7 +1955,8 @@
     function renderStats() {
       document.getElementById('hugTotalLabel').textContent = `已有 ${state.stats.totalHugs} 次抱抱`;
       document.getElementById('guideCountLabel').textContent = `${state.stats.guideCount} 条精选共创`;
-      document.getElementById('storyCountLabel').textContent = `已连载 ${state.stories.length} 章`;
+      const dayCount = Object.keys((actionStore && actionStore.history) || {}).length || 1;
+      document.getElementById('storyCountLabel').textContent = `已记录 ${dayCount} 天秩序`;
       document.getElementById('footerStats').innerHTML =
         `已陪伴 <strong>${state.stats.visits}</strong> 位同行者 · <strong>${state.stats.totalHugs}</strong> 次抱抱 · <strong>${state.stats.guideCount}</strong> 条共创`;
     }
@@ -2200,43 +2209,8 @@
     };
 
     function renderStories() {
-      const box = document.getElementById('storyTimeline');
-      box.innerHTML = state.stories.map(st => {
-        const gridClass = Number(st.grid_cols) === 2 ? 'photo-grid-2' : 'photo-grid-3';
-        const heroHtml = st.hero_image
-          ? `<div class="photo-hero" onclick="openLightbox('${escapeHtml(st.hero_image)}')">
-               <img src="${escapeHtml(st.hero_image)}" alt="${escapeHtml(st.hero_caption)}" />
-               ${st.hero_caption ? `<div class="photo-cap">${escapeHtml(st.hero_caption)}</div>` : ''}
-             </div>`
-          : '';
-        const gridHtml = (st.images && st.images.length)
-          ? `<div class="${gridClass}">
-               ${st.images.map(im => `
-                 <div class="photo-tile" onclick="openLightbox('${escapeHtml(im.url)}')">
-                   <img src="${escapeHtml(im.url)}" alt="${escapeHtml(im.caption)}" />
-                   ${im.caption ? `<div class="photo-cap">${escapeHtml(im.caption)}</div>` : ''}
-                 </div>
-               `).join('')}
-             </div>`
-          : '';
-        return `
-          <div class="tl-item">
-            <div class="tl-day">${escapeHtml(st.day_label)}</div>
-            <div class="tl-title">${escapeHtml(st.title)}</div>
-            <div class="post-body">${escapeHtml(st.body)}</div>
-            ${heroHtml}
-            ${gridHtml}
-            ${st.quote ? `<button class="share-link" data-poster-text="${escapeHtml(st.quote)}">🖼️ 生成图文卡片</button>` : ''}
-          </div>
-        `;
-      }).join('') + `
-        <div class="tl-item" style="border:1.5px dashed #CBD5E1;background:#FAFBFD;">
-          <div class="tl-day">未完待续 · 连载中</div>
-          <div class="tl-title">下一章：2014 年与后面的转折点</div>
-          <p class="post-body" style="color:var(--muted);margin-bottom:0;">作者可在 /admin 后台随时手机端发布新章节并上传多图。</p>
-        </div>
-      `;
-      bindPosterButtons(box);
+      // Author stories now live in Space 1 "匿名长文 · 过程"; Space 4 renders daily action records.
+      if (typeof renderDailyRecords === 'function') renderDailyRecords();
     }
 
     function bindPosterButtons(root) {
@@ -2457,9 +2431,115 @@
       actionStore.ticketsLeft = 2;
       actionStore.restUsedToday = false;
     }
-    function saveActionStore() {
-      localStorage.setItem('gs_action_v2', JSON.stringify(actionStore));
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
+
+    function snapshotTodayHistory() {
+      if (!actionStore.history) actionStore.history = {};
+      const todayKey = getTodayDateKey();
+      const defs = getCurrentTasks();
+      const doneTasks = defs
+        .map((t, i) => ({ title: t.title, status: actionStore.tasks[i] || 0 }))
+        .filter(x => x.status >= 1);
+      const doneAnchors = PHYSICAL_ANCHORS
+        .filter(a => actionStore.anchorsDone && actionStore.anchorsDone[a.id])
+        .map(a => `${a.time} ${a.title}`);
+      actionStore.history[todayKey] = {
+        date: todayKey,
+        battery: actionStore.battery,
+        tasks: doneTasks,
+        anchors: doneAnchors,
+        mission: actionStore.fortuneMission ? {
+          badge: actionStore.fortuneMission.badge,
+          act: actionStore.fortuneMission.act,
+          done: !!actionStore.fortuneMission.done,
+          photo: actionStore.fortuneMission.photo || ''
+        } : null
+      };
+    }
+
+    function saveActionStore() {
+      snapshotTodayHistory();
+      localStorage.setItem('gs_action_v2', JSON.stringify(actionStore));
+      renderDailyRecords();
+    }
+
+    function renderDailyRecords() {
+      const box = document.getElementById('dailyRecordTimeline');
+      if (!box) return;
+      const hist = actionStore.history || {};
+      const days = Object.keys(hist).sort().reverse();
+      let totalDone = 0;
+      let totalAnchors = 0;
+      days.forEach(k => {
+        const rec = hist[k];
+        totalDone += (rec.tasks || []).length + (rec.mission && rec.mission.done ? 1 : 0);
+        totalAnchors += (rec.anchors || []).length;
+      });
+      document.getElementById('recDays').textContent = days.length || 1;
+      document.getElementById('recDone').textContent = totalDone;
+      document.getElementById('recAnchors').textContent = totalAnchors;
+      document.getElementById('revDays').textContent = days.length || 1;
+      document.getElementById('storyCountLabel').textContent = `已记录 ${days.length || 1} 天秩序`;
+
+      const modeLabel = { full: '🔋 正常版', low: '🪫 保底版', rest: '🛋️ 安心休整' };
+      const todayKey = getTodayDateKey();
+
+      if (!days.length) {
+        box.innerHTML = `<div class="tl-item"><div class="tl-day">${todayKey} · 今天</div><div class="tl-title">秩序足迹从今天开始</div><p class="post-body" style="color:var(--muted);margin-bottom:0;">去「行动」板块勾选任意 1 件微动作或物理秩序，这里会自动记录你每一天的推进。</p></div>`;
+        return;
+      }
+
+      box.innerHTML = days.map(k => {
+        const rec = hist[k];
+        const isToday = k === todayKey;
+        const m = rec.mission;
+        const missionHtml = m
+          ? `<div style="background:var(--bg-app);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;">
+               <div style="font-weight:700;margin-bottom:4px;">🎴 ${escapeHtml(m.badge)} · ${m.done ? '<span style="color:#0D9488;">已完成 ✓</span>' : '进行中'}</div>
+               <div>${escapeHtml(m.act)}</div>
+               ${m.photo ? `<img src="${m.photo}" class="fm-photo" style="max-height:160px;margin-top:8px;" onclick="openLightbox(this.src)" alt="实拍记录" />` : ''}
+             </div>`
+          : '';
+        const tasksHtml = (rec.tasks && rec.tasks.length)
+          ? `<div style="margin:6px 0;font-size:13px;">
+               ${rec.tasks.map(t => `<div style="margin-bottom:4px;">${t.status === 2 ? '✅' : '✨'} ${escapeHtml(t.title)}</div>`).join('')}
+             </div>`
+          : '';
+        const anchorsHtml = (rec.anchors && rec.anchors.length)
+          ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+               ${rec.anchors.map(a => `<span class="tag">⏰ ${escapeHtml(a.slice(0, 14))}</span>`).join('')}
+             </div>`
+          : '';
+        const emptyHint = (!m && !(rec.tasks && rec.tasks.length) && !(rec.anchors && rec.anchors.length) && rec.battery !== 'rest')
+          ? `<div style="font-size:13px;color:var(--muted);">今日已打开记录，去「行动」打勾 1 件小事吧 🌿</div>`
+          : '';
+        const restHint = rec.battery === 'rest'
+          ? `<div style="font-size:13px;color:#0D9488;font-weight:600;">🌿 今日使用了合法摆烂券，安心休整充电</div>`
+          : '';
+
+        return `
+          <div class="tl-item">
+            <div class="tl-day">${escapeHtml(k)}${isToday ? ' · 今天' : ''} · ${modeLabel[rec.battery] || '🔋 正常版'}</div>
+            ${restHint}
+            ${missionHtml}
+            ${tasksHtml}
+            ${anchorsHtml}
+            ${emptyHint}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('shareTodayRecordBtn').addEventListener('click', () => {
+      snapshotTodayHistory();
+      const rec = (actionStore.history || {})[getTodayDateKey()];
+      const count = rec ? ((rec.tasks || []).length + (rec.anchors || []).length + (rec.mission && rec.mission.done ? 1 : 0)) : 0;
+      if (rec && rec.mission && rec.mission.photo) posterBgPhoto = rec.mission.photo;
+      jumpToPoster(`GapShore 生活秩序打卡 · ${getTodayDateKey()}\n\n今日完成 ${count} 项秩序微行动。不必急着解决整个人生，把今天过稳就赢了。`);
+    });
 
     function getCurrentTasks() {
       if (actionStore.battery === 'low') return BASELINE_TASKS;
@@ -2812,10 +2892,12 @@
       showToast('已记入可控输入复盘 ✓');
     });
 
+    snapshotTodayHistory();
     renderFortuneMission();
     renderTodayTasks();
     renderAnchors();
     renderMainline();
+    renderDailyRecords();
     renderReview();
 
     // 3:4 Poster Canvas
