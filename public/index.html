@@ -990,17 +990,69 @@
     .rev-stat span { font-size: 11px; color: var(--muted); }
     .log-item {
       background: var(--bg-app);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
       font-size: 13px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .log-item.st-passed {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #064E3B;
+    }
+    body.dark .log-item.st-passed {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #D1FAE5;
+    }
+    .log-item.st-interview {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+    body.dark .log-item.st-interview {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .log-item.st-dim {
+      opacity: 0.55;
+      background: var(--bg-app);
+    }
+    .log-item.st-dim .log-name {
+      text-decoration: line-through;
+      color: var(--muted);
     }
     .log-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       margin-bottom: 4px;
       font-weight: 700;
+    }
+    .log-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .log-ops {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .log-op-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .status-chip {
       font-size: 11px;
@@ -1815,19 +1867,25 @@
     <div class="modal-card">
       <div class="modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong style="font-size:17px;">📝 记一次投递 / 面试复盘</strong>
+          <strong style="font-size:17px;" id="logModalTitle">📝 记一次投递 / 约面</strong>
           <button class="chip-btn" id="closeLogBtn">关闭</button>
         </div>
+        <input type="hidden" id="editLogId" />
         <input type="text" id="logCompany" placeholder="公司名称（例如：XX 科技）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;margin-bottom:8px;" />
-        <input type="text" id="logRole" placeholder="岗位名称（例如：产品经理 / 前端）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;margin-bottom:8px;" />
+        <input type="text" id="logRole" placeholder="岗位名称（例如：数据员 / 产品经理）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;margin-bottom:8px;" />
+        <input type="text" id="logTime" placeholder="记录时间 / 面试时间（例如：11-28 14:30）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;margin-bottom:8px;" />
         <select id="logStatus" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;margin-bottom:8px;">
-          <option value="已投">状态：已投递</option>
-          <option value="约面">状态：已约面</option>
-          <option value="已复盘">状态：面试已复盘</option>
+          <option value="已投递">状态：已投递</option>
+          <option value="已约面">状态：已约面</option>
+          <option value="已通过">状态：面试通过 🎉</option>
+          <option value="未通过">状态：面试未通过</option>
+          <option value="石沉大海">状态：石沉大海（无回复）</option>
         </select>
-        <input type="text" id="logGood" placeholder="答得好的 1 个点（可选，2 分钟极简复盘）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14px;margin-bottom:8px;" />
-        <input type="text" id="logStuck" placeholder="卡壳的 1 个点（可选，下次重点改这里）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14px;margin-bottom:12px;" />
-        <button class="primary-btn" id="saveLogBtn">保存到复盘面板</button>
+        <div id="logReviewFields" style="display:none;">
+          <input type="text" id="logGood" placeholder="好的 1 个点（答得顺/亮点）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14px;margin-bottom:8px;" />
+          <input type="text" id="logStuck" placeholder="不好的 1 个点（卡壳/待改进）" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14px;margin-bottom:10px;" />
+        </div>
+        <button class="primary-btn" id="saveLogBtn">保存记录</button>
       </div>
     </div>
   </div>
@@ -3071,50 +3129,156 @@
       });
     });
 
-    // Review Panel & Quick Log Modal
+    // Review Panel & Quick Log Modal (Smart status sorting + conditional review fields)
     const logMask = document.getElementById('logMask');
+    const logStatusEl = document.getElementById('logStatus');
+    const logReviewFields = document.getElementById('logReviewFields');
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function syncLogFieldsVisibility() {
+      const st = logStatusEl.value;
+      const showReview = (st === '已通过' || st === '未通过' || (st === '已约面' && Boolean(document.getElementById('editLogId').value)));
+      logReviewFields.style.display = showReview ? 'block' : 'none';
+    }
+    logStatusEl.addEventListener('change', syncLogFieldsVisibility);
+
+    function normalizeStatus(st) {
+      if (st === '已投') return '已投递';
+      if (st === '约面') return '已约面';
+      return st || '已投递';
+    }
+
+    function statusPriority(st) {
+      const s = normalizeStatus(st);
+      if (s === '已通过') return 1;
+      if (s === '已约面') return 2;
+      if (s === '已投递') return 3;
+      return 4; // 未通过 / 石沉大海
+    }
+
     function renderReview() {
-      const logs = actionStore.logs || [];
+      const logs = (actionStore.logs || []).slice().sort((a, b) => {
+        const diff = statusPriority(a.status) - statusPriority(b.status);
+        return diff !== 0 ? diff : (b.id - a.id);
+      });
       const notes = logs.filter(l => l.good || l.stuck).length;
-      document.getElementById('revDays').textContent = Math.max(1, actionStore.tasks.filter(v => v >= 1).length > 0 ? 1 : 1);
       document.getElementById('revApps').textContent = logs.length;
       document.getElementById('revNotes').textContent = notes;
       const box = document.getElementById('appLogList');
       if (!logs.length) {
-        box.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px 0;">还没有记录。点右上角「+ 记投递/面试」，只记录你可控的努力。</div>`;
+        box.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:8px 0;">还没有记录。点右上角「+ 记投递/面试」，记下时间和进度。</div>`;
         return;
       }
-      box.innerHTML = logs.slice(0, 6).map(l => `
-        <div class="log-item">
-          <div class="log-top">
-            <span>${escapeHtml(l.company)} · ${escapeHtml(l.role)}</span>
-            <span class="status-chip">${escapeHtml(l.status)}</span>
+      box.innerHTML = logs.map(l => {
+        const st = normalizeStatus(l.status);
+        const cls = st === '已通过' ? 'st-passed' : (st === '已约面' ? 'st-interview' : ((st === '石沉大海' || st === '未通过') ? 'st-dim' : ''));
+        const badgeText = st === '已通过' ? '🎉 已通过' : (st === '已约面' ? '📅 已约面' : (st === '石沉大海' ? '🌊 石沉大海' : (st === '未通过' ? '未通过' : '已投递')));
+        let ops = '';
+        if (st === '已投递') {
+          ops = `
+            <button type="button" class="log-op-btn" onclick="quickLogStatus(${l.id}, '已约面')">📅 约面了</button>
+            <button type="button" class="log-op-btn" onclick="quickLogStatus(${l.id}, '石沉大海')">🌊 石沉大海</button>
+          `;
+        } else if (st === '已约面') {
+          ops = `
+            <button type="button" class="log-op-btn" style="background:#2563EB;color:#fff;border-color:#2563EB;" onclick="openEditLog(${l.id}, '已通过')">📝 复盘 / 填结果</button>
+            <button type="button" class="log-op-btn" onclick="quickLogStatus(${l.id}, '未通过')">未通过</button>
+          `;
+        } else {
+          ops = `<button type="button" class="log-op-btn" onclick="openEditLog(${l.id})">编辑 / 补充复盘</button>`;
+        }
+        return `
+          <div class="log-item ${cls}">
+            <div class="log-top">
+              <span class="log-name">${escapeHtml(l.company)} · ${escapeHtml(l.role)}</span>
+              <span class="status-chip">${badgeText}</span>
+            </div>
+            <div class="log-time">🕒 ${escapeHtml(l.time || '刚刚')}</div>
+            ${l.good ? `<div style="font-size:12.5px;color:#0D9488;margin-bottom:2px;">✓ 好的点：${escapeHtml(l.good)}</div>` : ''}
+            ${l.stuck ? `<div style="font-size:12.5px;color:var(--muted);">→ 不好的点：${escapeHtml(l.stuck)}</div>` : ''}
+            <div class="log-ops">${ops}</div>
           </div>
-          ${l.good ? `<div style="font-size:12.5px;color:#0D9488;">✓ 答得好：${escapeHtml(l.good)}</div>` : ''}
-          ${l.stuck ? `<div style="font-size:12.5px;color:var(--muted);">→ 待优化：${escapeHtml(l.stuck)}</div>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
-    document.getElementById('openLogBtn').addEventListener('click', () => logMask.classList.add('open'));
+
+    window.quickLogStatus = (id, nextStatus) => {
+      const item = (actionStore.logs || []).find(x => x.id === id);
+      if (!item) return;
+      item.status = nextStatus;
+      saveActionStore();
+      renderReview();
+      showToast(`已更新为：${nextStatus}`);
+    };
+
+    window.openEditLog = (id, presetStatus) => {
+      const item = (actionStore.logs || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('logModalTitle').textContent = '📝 面试复盘 & 更新结果';
+      document.getElementById('editLogId').value = String(item.id);
+      document.getElementById('logCompany').value = item.company || '';
+      document.getElementById('logRole').value = item.role || '';
+      document.getElementById('logTime').value = item.time || nowTimeStr();
+      logStatusEl.value = presetStatus || normalizeStatus(item.status);
+      document.getElementById('logGood').value = item.good || '';
+      document.getElementById('logStuck').value = item.stuck || '';
+      syncLogFieldsVisibility();
+      logMask.classList.add('open');
+    };
+
+    document.getElementById('openLogBtn').addEventListener('click', () => {
+      document.getElementById('logModalTitle').textContent = '📝 记一次投递 / 约面';
+      document.getElementById('editLogId').value = '';
+      document.getElementById('logCompany').value = '';
+      document.getElementById('logRole').value = '';
+      document.getElementById('logTime').value = nowTimeStr();
+      logStatusEl.value = '已投递';
+      document.getElementById('logGood').value = '';
+      document.getElementById('logStuck').value = '';
+      syncLogFieldsVisibility();
+      logMask.classList.add('open');
+    });
     document.getElementById('closeLogBtn').addEventListener('click', () => logMask.classList.remove('open'));
     logMask.addEventListener('click', e => { if (e.target === logMask) logMask.classList.remove('open'); });
     document.getElementById('saveLogBtn').addEventListener('click', () => {
       const company = document.getElementById('logCompany').value.trim();
       const role = document.getElementById('logRole').value.trim();
       if (!company) return showToast('先填一下公司名称吧');
-      actionStore.logs.unshift({
-        id: Date.now(),
-        company,
-        role: role || '目标岗位',
-        status: document.getElementById('logStatus').value,
-        good: document.getElementById('logGood').value.trim(),
-        stuck: document.getElementById('logStuck').value.trim()
-      });
+      const editId = Number(document.getElementById('editLogId').value);
+      const timeVal = document.getElementById('logTime').value.trim() || nowTimeStr();
+      const stVal = logStatusEl.value;
+      const goodVal = document.getElementById('logGood').value.trim();
+      const stuckVal = document.getElementById('logStuck').value.trim();
+
+      if (editId) {
+        const item = (actionStore.logs || []).find(x => x.id === editId);
+        if (item) {
+          item.company = company;
+          item.role = role || '目标岗位';
+          item.time = timeVal;
+          item.status = stVal;
+          item.good = goodVal;
+          item.stuck = stuckVal;
+        }
+      } else {
+        actionStore.logs.unshift({
+          id: Date.now(),
+          company,
+          role: role || '目标岗位',
+          time: timeVal,
+          status: stVal,
+          good: goodVal,
+          stuck: stuckVal
+        });
+      }
       saveActionStore();
       renderReview();
-      ['logCompany', 'logRole', 'logGood', 'logStuck'].forEach(i => document.getElementById(i).value = '');
       logMask.classList.remove('open');
-      showToast('已记入可控输入复盘 ✓');
+      showToast('已保存到复盘记录 ✓');
     });
 
     snapshotTodayHistory();
