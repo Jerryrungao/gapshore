@@ -1,0 +1,18 @@
+{
+  "name": "GapShore · 失业自救指南",
+  "short_name": "GapShore",
+  "description": "每个人的人生都有空窗期。不止帮你熬过失业，更陪你一步步重建生活的秩序感。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#1E4D40",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

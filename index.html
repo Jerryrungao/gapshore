@@ -6,6 +6,12 @@
   <title>GapShore · 失业自救指南</title>
   <meta name="description" content="GapShore 失业自救指南：一份写给普通职场人的情绪出口与实操手册，包含个人 2 年失业真实时间线、现金流计算器、匿名树洞与过来人大实话。" />
   <meta name="theme-color" content="#F6F7F9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GapShore" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="GapShore · 失业自救与生活秩序指南" />
   <meta property="og:description" content="每个人的人生都有空窗期。不止帮你熬过失业，更陪你一步步重建生活的秩序感。" />
@@ -583,6 +589,101 @@
     }
     body.dark .anchor-time { color: #6EE7B7; background: rgba(16, 185, 129, 0.16); }
     .anchor-row.done .anchor-text { text-decoration: line-through; color: var(--muted); }
+    .anchor-row.current {
+      margin: 4px -10px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border-bottom-color: transparent;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(245, 158, 11, 0.08));
+      box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.34);
+    }
+    body.dark .anchor-row.current {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.10));
+      box-shadow: inset 0 0 0 1.5px rgba(110, 231, 183, 0.32);
+    }
+    .anchor-now {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #0D9488;
+      color: #fff;
+      vertical-align: 1px;
+    }
+
+    /* First-7-Days Collapsible Survival Checklist */
+    .first7-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .first7-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    .first7-card summary::-webkit-details-marker { display: none; }
+    .first7-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .first7-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .first7-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .first7-card[open] .first7-arrow { transform: rotate(180deg); }
+    .first7-body {
+      padding: 0 15px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .first7-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      cursor: pointer;
+    }
+    .first7-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .first7-item input { width: 17px; height: 17px; margin-top: 2px; accent-color: #0D9488; flex-shrink: 0; }
+    .first7-item.done .first7-txt strong { text-decoration: line-through; color: var(--muted); }
+    .first7-txt strong { display: block; font-size: 13.5px; color: var(--text); }
+    .first7-txt span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+    /* Local Data Backup Bar */
+    .backup-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .backup-tip { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .backup-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .backup-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      cursor: pointer;
+    }
 
     /* Pinned Fortune Action Photo Check-in Card */
     .fortune-mission {
@@ -1710,6 +1811,15 @@
           </div>
           <div id="appLogList"></div>
         </div>
+
+        <div class="backup-bar">
+          <div class="backup-tip">🔒 打卡与投递仅存于本机，换机前可备份</div>
+          <div class="backup-btns">
+            <button type="button" class="backup-btn" id="exportDataBtn">📦 导出备份</button>
+            <button type="button" class="backup-btn" id="importDataBtn">📥 导入恢复</button>
+            <input type="file" id="importDataInput" accept="application/json,.json" style="display:none;" />
+          </div>
+        </div>
       </section>
 
       <!-- SPACE 3 -->
@@ -1718,6 +1828,16 @@
           <h2>大家共创指南</h2>
           <button class="act-btn" style="background:#0D9488;color:#fff;" id="openGuideBtn">+ 投稿经验</button>
         </div>
+        <details class="first7-card" id="first7Card">
+          <summary>
+            <div>
+              <div class="first7-title">🧭 刚失业前 7 天先做什么？（速查清单）</div>
+              <div class="first7-sub" id="first7Progress">已确认 0 / 5 · 迷茫期先止损，再谈重启</div>
+            </div>
+            <span class="first7-arrow">▾</span>
+          </summary>
+          <div class="first7-body" id="first7List"></div>
+        </details>
         <div class="filter-row" id="filterRow">
           <button class="pill active" data-tag="全部">全部</button>
           <button class="pill" data-tag="心态">心态</button>
@@ -3116,23 +3236,127 @@
       renderTodayTasks();
     };
 
+    function getCurrentAnchorId() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (mins >= 300 && mins < 600) return 'a1';       // 05:00 - 09:59 早起出门
+      if (mins >= 600 && mins < 1260) return 'a2';      // 10:00 - 20:59 白天节律
+      if (mins >= 1260 && mins < 1365) return 'a3';     // 21:00 - 22:44 洗澡下班信号
+      return 'a4';                                      // 22:45 - 04:59 手机放远处睡觉
+    }
+
     function renderAnchors() {
       const box = document.getElementById('anchorList');
+      const currentId = getCurrentAnchorId();
       let done = 0;
       box.innerHTML = PHYSICAL_ANCHORS.map(a => {
         const ck = !!actionStore.anchorsDone[a.id];
         if (ck) done++;
+        const isCurrent = !ck && a.id === currentId;
         return `
-          <label class="anchor-row ${ck ? 'done' : ''}">
+          <label class="anchor-row ${ck ? 'done' : ''} ${isCurrent ? 'current' : ''}">
             <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleAnchor('${a.id}', this.checked)" />
             <span class="anchor-text" style="flex:1;">
-              <span class="anchor-time">${a.time}</span><strong style="font-size:13.8px;">${a.title}</strong><br />
+              <span class="anchor-time">${a.time}</span><strong style="font-size:13.8px;">${a.title}</strong>${isCurrent ? '<span class="anchor-now">此刻</span>' : ''}<br />
               <span style="font-size:12px;color:var(--muted);">${a.sub}</span>
             </span>
           </label>
         `;
       }).join('');
       document.getElementById('anchorProgress').textContent = `${done} / ${PHYSICAL_ANCHORS.length}`;
+    }
+
+    // First-7-Days Collapsible Survival Checklist
+    const FIRST7_ITEMS = [
+      { id: 'f1', title: '谈赔偿先录音留证据，别当场签“自愿离职”', sub: '聊天记录、考勤、绩效截图先存私人手机，签字前看清离职原因与 N+1 金额。' },
+      { id: 'f2', title: '7 天内弄清社保、医保与失业金怎么接上', sub: '微信/支付宝搜“电子社保卡”或当地人社，确认医保不断缴，符合非本人意愿离职就去领失业金。' },
+      { id: 'f3', title: '给自己 3 天纯缓冲期，别带着恐慌海投', sub: '刚离职心态最乱，病急乱投医最容易掉进更差的坑。先睡两个好觉、吃顿热饭。' },
+      { id: 'f4', title: '算清“能撑几个月”的真实底线数字', sub: '存款 ÷ 每月最低固定开销 = 安全跑道。数字摊在纸面上，焦虑立刻少一半。' },
+      { id: 'f5', title: '立刻立住 22:00 洗澡、07:00 出门的物理锚点', sub: '失业最怕昼夜颠倒。只要作息没塌，你的精气神和节奏就还在自己手里。' }
+    ];
+    let first7Done = JSON.parse(localStorage.getItem('gs_first7_done') || '{}');
+    function renderFirst7() {
+      const box = document.getElementById('first7List');
+      if (!box) return;
+      let done = 0;
+      box.innerHTML = FIRST7_ITEMS.map(item => {
+        const ck = !!first7Done[item.id];
+        if (ck) done++;
+        return `
+          <label class="first7-item ${ck ? 'done' : ''}">
+            <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleFirst7('${item.id}', this.checked)" />
+            <span class="first7-txt">
+              <strong>${item.title}</strong>
+              <span>${item.sub}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+      const prog = document.getElementById('first7Progress');
+      if (prog) prog.textContent = done === FIRST7_ITEMS.length
+        ? '已全部确认 ✓ 稳住节奏，慢慢来'
+        : `已确认 ${done} / ${FIRST7_ITEMS.length} · 迷茫期先止损，再谈重启`;
+    }
+    window.toggleFirst7 = (id, checked) => {
+      first7Done[id] = checked;
+      localStorage.setItem('gs_first7_done', JSON.stringify(first7Done));
+      renderFirst7();
+    };
+    renderFirst7();
+
+    // Local Data Export / Import Backup
+    const exportDataBtn = document.getElementById('exportDataBtn');
+    const importDataBtn = document.getElementById('importDataBtn');
+    const importDataInput = document.getElementById('importDataInput');
+    if (exportDataBtn) {
+      exportDataBtn.addEventListener('click', () => {
+        const dump = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('gs_') || k.startsWith('gapshore_'))) {
+            dump[k] = localStorage.getItem(k);
+          }
+        }
+        const payload = { app: 'GapShore', version: 1, exportedAt: new Date().toISOString(), data: dump };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gapshore-backup-${getDayStamp()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('备份已下载到本地 ✓');
+      });
+    }
+    if (importDataBtn && importDataInput) {
+      importDataBtn.addEventListener('click', () => importDataInput.click());
+      importDataInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const map = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            let count = 0;
+            Object.entries(map).forEach(([k, v]) => {
+              if ((k.startsWith('gs_') || k.startsWith('gapshore_')) && typeof v === 'string') {
+                localStorage.setItem(k, v);
+                count++;
+              }
+            });
+            if (!count) return showToast('未在文件中找到 GapShore 备份数据');
+            showToast(`已恢复 ${count} 项记录，正在刷新...`);
+            setTimeout(() => location.reload(), 650);
+          } catch {
+            showToast('备份文件格式不正确');
+          }
+        };
+        reader.readAsText(file);
+        importDataInput.value = '';
+      });
     }
 
     window.toggleAnchor = (id, checked) => {
