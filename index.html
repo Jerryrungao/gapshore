@@ -1904,6 +1904,7 @@
         已陪伴 <strong>--</strong> 位同行者 · <strong>--</strong> 次抱抱 · <strong>--</strong> 条共创
       </div>
       <div class="footer-btns">
+        <button class="footer-btn" id="openInstallBtn">📲 放桌面</button>
         <button class="footer-btn" id="openContactBtn">✉️ 联系作者</button>
         <button class="footer-btn coffee" id="openTipBtn">☕ 请作者喝杯咖啡</button>
         <a class="footer-btn" href="/admin">⚙️ 管理</a>
@@ -2047,6 +2048,27 @@
         <p id="tipNoteText" style="font-size:13.5px;color:var(--muted);text-align:left;"></p>
         <div class="qr-box" id="tipQrBox">可在 /admin 后台上传你的微信/支付宝赞赏码</div>
         <button class="primary-btn" id="closeTipBtn2">心意收到，谢谢你 🤍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Modal -->
+  <div class="modal-mask" id="installMask" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:17px;">📲 把 GapShore 放到手机桌面</strong>
+          <button class="chip-btn" id="closeInstallBtn">关闭</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:var(--bg-app);">
+          <img src="icon.svg" alt="GapShore 图标" style="width:44px;height:44px;border-radius:12px;flex-shrink:0;" />
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">
+            <strong style="color:var(--text);display:block;font-size:14px;">GapShore · 失业自救指南</strong>
+            像独立 App 一样全屏打开，每天打卡不用翻网址
+          </div>
+        </div>
+        <div id="installGuideBody" style="font-size:13.5px;color:var(--body-text);line-height:1.7;"></div>
+        <button class="primary-btn" id="closeInstallBtn2" style="margin-top:14px;">我知道了</button>
       </div>
     </div>
   </div>
@@ -2214,6 +2236,49 @@
     document.getElementById('closeTipBtn').addEventListener('click', () => tipMask.classList.remove('open'));
     document.getElementById('closeTipBtn2').addEventListener('click', () => tipMask.classList.remove('open'));
     tipMask.addEventListener('click', e => { if (e.target === tipMask) tipMask.classList.remove('open'); });
+
+    // Add to Home Screen (PWA) button
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    const installMask = document.getElementById('installMask');
+    const openInstallBtn = document.getElementById('openInstallBtn');
+    const installGuideBody = document.getElementById('installGuideBody');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && openInstallBtn) openInstallBtn.style.display = 'none';
+    if (openInstallBtn) {
+      openInstallBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (res && res.outcome === 'accepted') showToast('已添加到手机桌面 ✓');
+          return;
+        }
+        const ua = navigator.userAgent || '';
+        const isWechat = /MicroMessenger/i.test(ua);
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        if (isWechat) {
+          installGuideBody.innerHTML =
+            '1. 点右上角 <strong>「···」</strong>，选择 <strong>「在默认浏览器中打开」</strong><br/>' +
+            '2. 在浏览器菜单里点 <strong>「添加到主屏幕」</strong> 即可生成桌面图标';
+        } else if (isIOS) {
+          installGuideBody.innerHTML =
+            '1. 点 Safari 底部中间的 <strong>「分享 ⬆️」</strong> 按钮<br/>' +
+            '2. 往下滑，点击 <strong>「添加到主屏幕」</strong> → 点右上角「添加」即可';
+        } else {
+          installGuideBody.innerHTML =
+            '1. 点浏览器底部或右上角的菜单 <strong>「≡ / ⋮」</strong><br/>' +
+            '2. 选择 <strong>「添加到主屏幕」</strong> 或 <strong>「安装应用」</strong> 即可生成桌面图标';
+        }
+        installMask.classList.add('open');
+      });
+    }
+    document.getElementById('closeInstallBtn').addEventListener('click', () => installMask.classList.remove('open'));
+    document.getElementById('closeInstallBtn2').addEventListener('click', () => installMask.classList.remove('open'));
+    installMask.addEventListener('click', e => { if (e.target === installMask) installMask.classList.remove('open'); });
 
     // Dark Mode Toggle (persisted)
     const darkModeBtn = document.getElementById('darkModeBtn');
