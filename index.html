@@ -1502,7 +1502,7 @@
           <div>
             <div class="space-kicker">SPACE 01 · 生活秩序</div>
             <div class="space-name">行动</div>
-            <div class="space-sub">正常/保底微动作 · 物理秩序 · 主线闯关</div>
+            <div class="space-sub">正常/保底微动作 · 物理秩序 · 5 分钟启动</div>
           </div>
           <div class="space-foot">
             <span id="cardProgressText">0 / 3 已推进</span>
@@ -1734,20 +1734,6 @@
             <span id="anchorProgress" style="font-size:12px;color:var(--muted);font-weight:600;">0 / 4</span>
           </div>
           <div id="anchorList"></div>
-        </div>
-
-        <!-- 2. 3-Stage Mainline (Anti-overload) -->
-        <div class="card">
-          <div class="card-title">
-            <span>🧭 主线闯关（防过载）</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:500;">点任务看实操指引</span>
-          </div>
-          <div class="stage-pills" id="stagePills">
-            <button class="stage-pill active" data-st="0">1. 止损盘点</button>
-            <button class="stage-pill" data-st="1">2. 弹药准备</button>
-            <button class="stage-pill" data-st="2">3. 精准投放</button>
-          </div>
-          <div id="mainlineList"></div>
         </div>
       </section>
     </main>
@@ -2587,31 +2573,6 @@
       { id: 'a4', time: '23:00', title: '手机放远处充电，准时放下手机睡觉', sub: '睡个好觉，是明天还能稳住心态的最大本钱' }
     ];
 
-    const MAINLINE_STAGES = [
-      {
-        name: '1. 止损盘点',
-        items: [
-          { id: 'm1', title: '核对赔偿金与离职证明措辞', guide: '确认离职证明写明“非因本人意愿中断就业”或“协商一致解除”，否则影响领失业金。' },
-          { id: 'm2', title: '查清当地失业金与医保接续', guide: '在电子社保卡或政务小程序线上申领；领失业金期间通常由基金代缴职工医保，别重复花钱。' },
-          { id: 'm3', title: '算清现金流底线月数', guide: '回到「树洞」板块用现金流计算器填真实数字，把未知恐慌变成确切月数。' }
-        ]
-      },
-      {
-        name: '2. 弹药准备',
-        items: [
-          { id: 'm4', title: '打磨 1 份「30 秒空窗期解释话术」', guide: '核心模板：坦诚说明公司业务调整 → 简述空窗期做的复盘/学习/生活休整 → 表达现在状态极佳。' },
-          { id: 'm5', title: '精修简历前 3 行核心卖点', guide: 'HR 看简历前 6 秒只扫前 3 行：用“结果数字 + 业务场景”替换空泛职责描述。' }
-        ]
-      },
-      {
-        name: '3. 精准投放',
-        items: [
-          { id: 'm6', title: '先投 5 家练手拿真实市场反馈', guide: '把前 3 场面试当成免费调研，快速暴露简历和回答卡点。' },
-          { id: 'm7', title: '每场面试后做 2 分钟极简复盘', guide: '只记“答得好的 1 个点”和“卡壳的 1 个点”，下次面试直接补齐。' }
-        ]
-      }
-    ];
-
     function getWeekKey() {
       const d = new Date();
       const jan1 = new Date(d.getFullYear(), 0, 1);
@@ -3131,46 +3092,6 @@
     });
     document.getElementById('focusCancelBtn').addEventListener('click', closeFocus);
 
-    // Mainline Stages
-    function renderMainline() {
-      const stIdx = actionStore.activeStage || 0;
-      const stage1Done = MAINLINE_STAGES[0].items.every(i => actionStore.mainlineDone[i.id]);
-      const stage2Done = MAINLINE_STAGES[1].items.every(i => actionStore.mainlineDone[i.id]);
-      document.querySelectorAll('#stagePills .stage-pill').forEach((p, idx) => {
-        p.classList.toggle('active', idx === stIdx);
-        const locked = (idx === 1 && !stage1Done) || (idx === 2 && !stage2Done);
-        p.classList.toggle('locked', locked);
-      });
-      const stage = MAINLINE_STAGES[stIdx];
-      const locked = (stIdx === 1 && !stage1Done) || (stIdx === 2 && !stage2Done);
-      document.getElementById('mainlineList').innerHTML =
-        (locked ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">🔒 预览模式：先完成上一阶段即可解锁勾选，防止一次想做太多导致焦虑</div>` : '') +
-        stage.items.map(it => {
-          const checked = !!actionStore.mainlineDone[it.id];
-          return `
-            <div class="ml-item" onclick="this.classList.toggle('open')">
-              <div class="ml-head">
-                <input type="checkbox" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''} onclick="event.stopPropagation(); toggleMainline('${it.id}', this.checked)" />
-                <span style="font-size:14px;font-weight:600;${checked ? 'text-decoration:line-through;color:var(--muted);' : ''}">${it.title}</span>
-              </div>
-              <div class="ml-guide">${it.guide}</div>
-            </div>
-          `;
-        }).join('');
-    }
-    window.toggleMainline = (id, checked) => {
-      actionStore.mainlineDone[id] = checked;
-      saveActionStore();
-      renderMainline();
-    };
-    document.querySelectorAll('#stagePills .stage-pill').forEach(p => {
-      p.addEventListener('click', () => {
-        actionStore.activeStage = Number(p.dataset.st);
-        saveActionStore();
-        renderMainline();
-      });
-    });
-
     // Review Panel & Quick Log Modal (Smart status sorting + conditional review fields)
     const logMask = document.getElementById('logMask');
     const logStatusEl = document.getElementById('logStatus');
@@ -3329,7 +3250,6 @@
     renderFortuneMission();
     renderTodayTasks();
     renderAnchors();
-    renderMainline();
     renderDailyRecords();
     renderReview();
 
