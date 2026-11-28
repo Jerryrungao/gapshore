@@ -1334,7 +1334,7 @@
           <div>
             <div class="space-kicker">SPACE 01 · 情绪出口</div>
             <div class="space-name">树洞</div>
-            <div class="space-sub">心情打卡 · 匿名树洞 · 算清现金流</div>
+            <div class="space-sub">长按呼吸抽签 · 匿名树洞 · 匿名长文</div>
           </div>
           <div class="space-foot">
             <span id="hugTotalLabel">加载中...</span>
@@ -1421,51 +1421,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">今天你感觉怎么样？</div>
-          <div class="mood-grid">
-            <button class="mood-btn selected" data-reply="刚停下来发慌太正常了。大脑只是害怕未知——往下滑 10 秒，先把现金流算清楚，心会立刻定一半。">😣 有点慌，睡不踏实</button>
-            <button class="mood-btn" data-reply="被突然通知确实委屈，尤其是曾经那么拼过。记住：这是公司商业周期的错，不是你不够好。">😞 觉得委屈、不甘心</button>
-            <button class="mood-btn" data-reply="放空几天完全没问题！给自己 3~5 天合法“关机期”，别在情绪最低点做任何花钱的大决定。">😶 想彻底放空几天</button>
-            <button class="mood-btn" data-reply="太好了！稳住心态就是最难的一步，接下来挑一件今天最小的事去做就行。">🌤️ 慢慢稳住了</button>
-          </div>
-          <div class="mood-reply" id="moodReply">
-            刚停下来发慌太正常了。大脑只是害怕未知——往下滑 10 秒，先把现金流算清楚，心会立刻定一半。
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>🧮 现金流定心丸</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:500;">仅本地计算</span>
-          </div>
-          <div class="calc-grid">
-            <div class="calc-field">
-              <label>可用存款（元）</label>
-              <input type="number" inputmode="numeric" id="cSavings" value="80000" />
-            </div>
-            <div class="calc-field">
-              <label>预计补偿金（元）</label>
-              <input type="number" inputmode="numeric" id="cSev" value="30000" />
-            </div>
-            <div class="calc-field">
-              <label>月最低开支（元）</label>
-              <input type="number" inputmode="numeric" id="cExp" value="5500" />
-            </div>
-            <div class="calc-field">
-              <label>月失业金/收入（元）</label>
-              <input type="number" inputmode="numeric" id="cInc" value="1800" />
-            </div>
-          </div>
-          <div class="calc-out">
-            <div>
-              <div class="small">按底线开支可稳稳撑</div>
-              <div class="big" id="cMonths">29.7 个月</div>
-            </div>
-            <button class="act-btn" style="background:rgba(255,255,255,0.16);color:#fff;" id="shareCalcBtn">生成海报</button>
           </div>
         </div>
 
@@ -1987,28 +1942,6 @@
       header.classList.toggle('scrolled', scrolled);
       carouselWrap.classList.toggle('dimmed', scrolled);
     }, { passive: true });
-
-    // Mood + Cashflow
-    const moodBtns = document.querySelectorAll('.mood-btn');
-    const moodReply = document.getElementById('moodReply');
-    moodBtns.forEach(btn => btn.addEventListener('click', () => {
-      moodBtns.forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      moodReply.textContent = btn.dataset.reply;
-    }));
-
-    const cIds = ['cSavings', 'cSev', 'cExp', 'cInc'];
-    function calcCash() {
-      const [s, sev, exp, inc] = cIds.map(id => Number(document.getElementById(id).value) || 0);
-      const burn = exp - inc;
-      const out = document.getElementById('cMonths');
-      if (burn <= 0) { out.textContent = '∞ 个月'; return '收支已平衡'; }
-      const m = ((s + sev) / burn).toFixed(1);
-      out.textContent = m + ' 个月';
-      return m + ' 个月';
-    }
-    cIds.forEach(id => document.getElementById(id).addEventListener('input', calcCash));
-    calcCash();
 
     // Render Functions
     function renderStats() {
@@ -3080,10 +3013,6 @@
       setSpace('action');
       setTimeout(() => document.getElementById('posterCard').scrollIntoView({ behavior: 'smooth' }), 120);
     };
-    document.getElementById('shareCalcBtn').addEventListener('click', () => {
-      const res = calcCash();
-      jumpToPoster(`刚算清了我的现金流底线：按当前开支，我还能稳稳撑 ${res}。\n\n天塌不下来，先稳住心态，再迈出最小的一步。`);
-    });
     document.getElementById('copySiteBtn').addEventListener('click', async () => {
       const txt = 'GapShore · 失业自救指南（每个人的人生都有空窗期，拥抱生活才是毕生的意义）：' + location.href;
       try { await navigator.clipboard.writeText(txt); showToast('已复制分享文案与链接'); }
