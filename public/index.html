@@ -1346,7 +1346,7 @@
           <div>
             <div class="space-kicker">SPACE 02 · 生活秩序</div>
             <div class="space-name">行动</div>
-            <div class="space-sub">正常/保底微动作 · 物理秩序 · 打卡海报</div>
+            <div class="space-sub">正常/保底微动作 · 物理秩序 · 主线闯关</div>
           </div>
           <div class="space-foot">
             <span id="cardProgressText">0 / 3 已推进</span>
@@ -1463,7 +1463,7 @@
 
         <div class="section-head" style="margin-top:16px;">
           <h2 style="font-size:17px;">📅 每日秩序时间轴</h2>
-          <button class="act-btn" id="shareTodayRecordBtn">🖼️ 今日记录海报</button>
+          <span>自动按天汇总</span>
         </div>
         <div class="timeline" id="dailyRecordTimeline"></div>
 
@@ -1554,28 +1554,6 @@
           </div>
           <div id="mainlineList"></div>
         </div>
-
-        <!-- 3. 3:4 Shareable Poster -->
-        <div class="card" id="posterCard">
-          <div class="card-title">
-            <span>🖼️ 生成 3:4 图文分享卡片</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:500;">朋友圈 / 小红书</span>
-          </div>
-          <textarea id="posterText" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;font-family:inherit;">每个人的人生都有空窗期。失业并不是丢掉所有一切，拥抱生活才是我们毕生的意义。</textarea>
-          <div class="tpl-row" id="tplRow">
-            <button class="tpl-btn active" data-tpl="gradient">流动渐变</button>
-            <button class="tpl-btn" data-tpl="paper">暖纸信笺</button>
-            <button class="tpl-btn" data-tpl="bold">小红书大字报</button>
-          </div>
-          <div class="theme-dots" id="themeDots">
-            <button class="theme-dot grad-mood active" data-theme="0"></button>
-            <button class="theme-dot grad-story" data-theme="1"></button>
-            <button class="theme-dot grad-community" data-theme="2"></button>
-            <button class="theme-dot grad-action" data-theme="3"></button>
-          </div>
-          <canvas id="posterCanvas" width="900" height="1200" class="poster-preview"></canvas>
-          <button class="primary-btn" id="downloadPoster">保存图文卡片到手机 / 本地</button>
-        </div>
       </section>
     </main>
 
@@ -1644,7 +1622,6 @@
         <p>我也曾经历过整整 2 年的失业期，最后还是一步步走了出来。这里不止想帮你度过求职空窗，更想陪你一点点<strong>重建生活的秩序感</strong>——早起晒太阳、稳住呼吸、迈出最小的一步。</p>
         <p style="font-weight:700;color:#14171F;">拥抱生活，才是我们毕生的意义。</p>
         <button class="primary-btn" id="enterSiteBtn">进入 GapShore · 慢慢来</button>
-        <button class="welcome-sub-btn" id="shareWelcomeBtn">🖼️ 把这段话存成图文卡片</button>
       </div>
     </div>
   </div>
@@ -1769,10 +1746,6 @@
     document.getElementById('enterSiteBtn').addEventListener('click', closeWelcome);
     document.getElementById('reopenWelcomeBtn').addEventListener('click', () => welcomeMask.classList.add('open'));
     welcomeMask.addEventListener('click', e => { if (e.target === welcomeMask) closeWelcome(); });
-    document.getElementById('shareWelcomeBtn').addEventListener('click', () => {
-      closeWelcome();
-      jumpToPoster('每个人的人生都有空窗期。\n失业并不是丢掉所有一切，拥抱生活才是我们毕生的意义。');
-    });
 
     document.getElementById('openContactBtn').addEventListener('click', () => contactMask.classList.add('open'));
     document.getElementById('closeContactBtn').addEventListener('click', () => contactMask.classList.remove('open'));
@@ -2116,12 +2089,10 @@
             ${g.image_url ? `<img src="${escapeHtml(g.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="共创配图" />` : ''}
             <div class="post-actions">
               <button class="act-btn ${liked ? 'liked' : ''}" onclick="reactPost(${g.id}, 'guide')">👍 实用 ${g.reactions}</button>
-              <button class="share-link" data-poster-text="${escapeHtml(g.content)}">🖼️ 生成图文</button>
             </div>
           </div>
         `;
       }).join('');
-      bindPosterButtons(box);
     }
 
     function renderLongFeed() {
@@ -2141,7 +2112,6 @@
             ${imgsHtml}
             <div class="post-actions">
               <button class="act-btn" onclick="reactLongPost(${lp.id})">🫂 抱抱 ${lp.reactions}</button>
-              <button class="share-link" data-poster-text="${escapeHtml(lp.title + '\n\n' + lp.content.slice(0, 70))}">🖼️ 生成图文</button>
             </div>
           </div>
         `;
@@ -2172,13 +2142,11 @@
             <div class="post-body">${escapeHtml(st.body)}</div>
             ${heroHtml}
             ${gridHtml}
-            ${st.quote ? `<div class="post-actions"><span style="font-size:12px;color:var(--muted);">点击图片看原图</span><button class="share-link" data-poster-text="${escapeHtml(st.quote)}">🖼️ 生成图文</button></div>` : ''}
           </div>
         `;
       }).join('');
 
       box.innerHTML = userCards + authorStoryCards;
-      bindPosterButtons(box);
     }
 
     document.querySelectorAll('#moodSubTabs .sub-tab').forEach(tab => {
@@ -2533,14 +2501,6 @@
       }).join('');
     }
 
-    document.getElementById('shareTodayRecordBtn').addEventListener('click', () => {
-      snapshotTodayHistory();
-      const rec = (actionStore.history || {})[getTodayDateKey()];
-      const count = rec ? ((rec.tasks || []).length + (rec.anchors || []).length + (rec.mission && rec.mission.done ? 1 : 0)) : 0;
-      if (rec && rec.mission && rec.mission.photo) posterBgPhoto = rec.mission.photo;
-      jumpToPoster(`GapShore 生活秩序打卡 · ${getTodayDateKey()}\n\n今日完成 ${count} 项秩序微行动。不必急着解决整个人生，把今天过稳就赢了。`);
-    });
-
     function getCurrentTasks() {
       if (actionStore.battery === 'low') return BASELINE_TASKS;
       return NORMAL_POOLS.map((pool, i) => pool[(actionStore.slotIdx[i] || 0) % pool.length]);
@@ -2643,8 +2603,7 @@
             📷 ${m.photo ? '换一张图' : '补传实拍图'}
             <input type="file" accept="image/*" style="display:none;" onchange="handleMissionPhoto(event)" />
           </label>
-          <button type="button" class="fm-btn" style="background:#DE6262;color:#fff;" onclick="makePhotoPoster()">🖼️ 生成${m.photo ? '带图' : '打卡'}海报</button>
-          <button type="button" class="fm-btn" style="background:#0D9488;color:#fff;" onclick="shareMissionToVent()">🌿 分享树洞</button>
+          <button type="button" class="fm-btn" style="background:#0D9488;color:#fff;" onclick="shareMissionToVent()">🌿 分享到树洞</button>
         `
         : (m.preferPhoto
           ? `
@@ -2900,201 +2859,6 @@
     renderDailyRecords();
     renderReview();
 
-    // 3:4 Poster Canvas
-    const canvas = document.getElementById('posterCanvas');
-    const ctx = canvas.getContext('2d');
-    const posterText = document.getElementById('posterText');
-    const posterThemes = [
-      ['#FFB88C', '#DE6262', '#8E2DE2'],
-      ['#60A5FA', '#2563EB', '#1E3A8A'],
-      ['#34D399', '#0D9488', '#115E59'],
-      ['#C084FC', '#7C3AED', '#3B0764']
-    ];
-    let themeIdx = 0;
-    let posterTpl = 'gradient';
-    let posterBgPhoto = '';
-
-    function roundRect(c, x, y, w, h, r) {
-      c.beginPath();
-      c.moveTo(x + r, y);
-      c.arcTo(x + w, y, x + w, y + h, r);
-      c.arcTo(x + w, y + h, x, y + h, r);
-      c.arcTo(x, y + h, x, y, r);
-      c.arcTo(x, y, x + w, y, r);
-      c.closePath();
-    }
-    function wrapText(c, text, maxW) {
-      const lines = [];
-      let line = '';
-      for (const ch of text) {
-        if (ch === '\n') { lines.push(line); line = ''; continue; }
-        if (c.measureText(line + ch).width > maxW && line) {
-          lines.push(line);
-          line = ch;
-        } else {
-          line += ch;
-        }
-      }
-      if (line) lines.push(line);
-      return lines;
-    }
-    function drawPoster() {
-      const w = canvas.width, h = canvas.height;
-      const textVal = posterText.value.trim() || '拥抱生活，才是我们毕生的意义。';
-
-      if (posterBgPhoto) {
-        const photoImg = new Image();
-        photoImg.onload = () => {
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, posterThemes[themeIdx][0]);
-          g.addColorStop(1, posterThemes[themeIdx][2]);
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.fillStyle = '#FFFFFF';
-          roundRect(ctx, 56, 72, w - 112, h - 144, 36);
-          ctx.fill();
-
-          // Top rounded photo (cover crop)
-          ctx.save();
-          roundRect(ctx, 88, 108, w - 176, 520, 24);
-          ctx.clip();
-          const boxW = w - 176, boxH = 520;
-          const sc = Math.max(boxW / photoImg.width, boxH / photoImg.height);
-          const dw = photoImg.width * sc, dh = photoImg.height * sc;
-          ctx.drawImage(photoImg, 88 + (boxW - dw) / 2, 108 + (boxH - dh) / 2, dw, dh);
-          ctx.restore();
-
-          ctx.fillStyle = posterThemes[themeIdx][1];
-          ctx.font = 'bold 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-          ctx.fillText('GapShore · 今日实拍打卡 ✓', 100, 690);
-
-          ctx.fillStyle = '#14171F';
-          ctx.font = '600 38px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-          const lines = wrapText(ctx, textVal, w - 210);
-          let y = 760;
-          lines.slice(0, 5).forEach(line => { ctx.fillText(line, 100, y); y += 60; });
-
-          ctx.fillStyle = '#6B7280';
-          ctx.font = '500 24px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-          ctx.fillText('拥抱生活，才是我们毕生的意义 · GapShore', 100, h - 110);
-        };
-        photoImg.src = posterBgPhoto;
-        return;
-      }
-
-      if (posterTpl === 'paper') {
-        ctx.fillStyle = '#F7F2E9';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#DFD4C2';
-        ctx.lineWidth = 4;
-        roundRect(ctx, 48, 48, w - 96, h - 96, 28);
-        ctx.stroke();
-
-        ctx.fillStyle = posterThemes[themeIdx][1];
-        ctx.font = 'bold 28px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText('GapShore · 失业自救信笺', 100, 150);
-        ctx.fillStyle = '#E5DAC8';
-        ctx.fillRect(100, 185, w - 200, 3);
-
-        ctx.fillStyle = '#1F2421';
-        ctx.font = '600 44px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        const lines = wrapText(ctx, textVal, w - 210);
-        let y = 300;
-        lines.slice(0, 9).forEach(line => { ctx.fillText(line, 100, y); y += 74; });
-
-        ctx.fillStyle = '#7A7265';
-        ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText('每个人的人生都有空窗期 · GapShore', 100, h - 120);
-        return;
-      }
-
-      if (posterTpl === 'bold') {
-        ctx.fillStyle = '#13161C';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = posterThemes[themeIdx][1];
-        roundRect(ctx, 80, 110, 290, 56, 28);
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText('GapShore 大实话', 118, 148);
-
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 58px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        const lines = wrapText(ctx, textVal, w - 170);
-        let y = 290;
-        lines.slice(0, 7).forEach(line => { ctx.fillText(line, 84, y); y += 92; });
-
-        ctx.fillStyle = posterThemes[themeIdx][0];
-        ctx.fillRect(84, h - 220, 120, 8);
-        ctx.fillStyle = 'rgba(255,255,255,0.68)';
-        ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText('GapShore · 失业自救指南 · 稳住心态，立刻行动', 84, h - 140);
-        return;
-      }
-
-      // Default: Fluid Gradient
-      const g = ctx.createLinearGradient(0, 0, w, h);
-      g.addColorStop(0, posterThemes[themeIdx][0]);
-      g.addColorStop(0.55, posterThemes[themeIdx][1]);
-      g.addColorStop(1, posterThemes[themeIdx][2]);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.beginPath();
-      ctx.arc(w * 0.85, h * 0.16, 180, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      roundRect(ctx, 72, 130, w - 144, h - 260, 40);
-      ctx.fill();
-      ctx.fillStyle = posterThemes[themeIdx][1];
-      ctx.font = 'bold 28px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('GapShore · 失业自救指南', 124, 225);
-      ctx.fillStyle = 'rgba(20,23,31,0.12)';
-      ctx.font = 'bold 120px Georgia, serif';
-      ctx.fillText('“', 115, 345);
-      ctx.fillStyle = '#14171F';
-      ctx.font = '600 44px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      const lines = wrapText(ctx, textVal, w - 260);
-      let y = 390;
-      lines.slice(0, 8).forEach(line => { ctx.fillText(line, 126, y); y += 70; });
-      ctx.fillStyle = '#6B7280';
-      ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('GapShore · 从空窗到上岸 · 长按保存分享', 126, h - 190);
-    }
-    document.querySelectorAll('#tplRow .tpl-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('#tplRow .tpl-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        posterTpl = b.dataset.tpl;
-        posterBgPhoto = '';
-        drawPoster();
-      });
-    });
-    document.querySelectorAll('#themeDots .theme-dot').forEach(d => {
-      d.addEventListener('click', () => {
-        document.querySelectorAll('#themeDots .theme-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active');
-        themeIdx = Number(d.dataset.theme);
-        drawPoster();
-      });
-    });
-    posterText.addEventListener('input', drawPoster);
-    drawPoster();
-
-    document.getElementById('downloadPoster').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.download = 'GapShore-分享卡片.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-    });
-
-    window.jumpToPoster = (text) => {
-      posterText.value = text;
-      drawPoster();
-      setSpace('action');
-      setTimeout(() => document.getElementById('posterCard').scrollIntoView({ behavior: 'smooth' }), 120);
-    };
     document.getElementById('copySiteBtn').addEventListener('click', async () => {
       const txt = 'GapShore · 失业自救指南（每个人的人生都有空窗期，拥抱生活才是毕生的意义）：' + location.href;
       try { await navigator.clipboard.writeText(txt); showToast('已复制分享文案与链接'); }
