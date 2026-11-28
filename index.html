@@ -612,6 +612,103 @@
       color: #fff;
       vertical-align: 1px;
     }
+    .reminder-trigger {
+      margin-top: 10px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1px dashed var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reminder-trigger span:last-child {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0D9488;
+      white-space: nowrap;
+    }
+    body.dark .reminder-trigger span:last-child { color: #6EE7B7; }
+    .rem-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 12px 0 8px;
+    }
+    .rem-day-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .rem-day-chip {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 9px 4px 8px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+    .rem-day-chip.selected {
+      border-color: #0D9488;
+      background: rgba(13, 148, 136, 0.12);
+      color: var(--text);
+    }
+    body.dark .rem-day-chip.selected {
+      border-color: #34D399;
+      background: rgba(52, 211, 153, 0.16);
+      color: #F3F4F6;
+    }
+    .rem-day-wk { font-size: 11px; font-weight: 700; }
+    .rem-day-md { font-size: 12px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .rem-day-ck {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: transparent;
+      background: var(--card);
+    }
+    .rem-day-chip.selected .rem-day-ck {
+      border-color: #0D9488;
+      background: #0D9488;
+      color: #fff;
+    }
+    .rem-slot-list { display: flex; flex-direction: column; gap: 7px; }
+    .rem-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .rem-slot-row input { width: 17px; height: 17px; accent-color: #0D9488; flex-shrink: 0; }
 
     /* First-7-Days Collapsible Survival Checklist */
     .first7-card {
@@ -1891,12 +1988,13 @@
         <div class="card">
           <div class="card-title">
             <span>⏰ 每日物理秩序（防昼夜颠倒）</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="chip-btn" id="exportCalendarBtn" style="font-size:11.5px;padding:3px 8px;">🔔 设提醒</button>
-              <span id="anchorProgress" style="font-size:12px;color:var(--muted);font-weight:600;">0 / 4</span>
-            </div>
+            <span id="anchorProgress" style="font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;flex-shrink:0;">0 / 4</span>
           </div>
           <div id="anchorList"></div>
+          <button type="button" class="reminder-trigger" id="openReminderBtn">
+            <span>🔔 同步到手机日历提醒</span>
+            <span>可选 5 天 ›</span>
+          </button>
         </div>
       </section>
     </main>
@@ -2071,6 +2169,33 @@
         </div>
         <div id="installGuideBody" style="font-size:13.5px;color:var(--body-text);line-height:1.7;"></div>
         <button class="primary-btn" id="closeInstallBtn2" style="margin-top:14px;">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Order Calendar Reminder Modal (Pick up to 5 days) -->
+  <div class="modal-mask" id="reminderMask" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:17px;">🔔 同步到手机日历提醒</strong>
+          <button class="chip-btn" id="closeReminderBtn">关闭</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55;">最多可选未来 5 天，勾选后导出日历文件，用手机「日历」打开即可到点响铃提醒，不无限刷屏。</p>
+        <div class="rem-section-label">
+          <span>选择提醒日期（可打 ✔）</span>
+          <span id="remDayCount">已选 5 / 5 天</span>
+        </div>
+        <div class="rem-day-grid" id="remDayGrid"></div>
+        <div class="rem-section-label">
+          <span>选择提醒时段</span>
+        </div>
+        <div class="rem-slot-list" id="remSlotList">
+          <label class="rem-slot-row"><input type="checkbox" value="0700" checked /><span><strong class="anchor-time">07:00</strong>早起出门 · 去公园运动 30 分钟</span></label>
+          <label class="rem-slot-row"><input type="checkbox" value="2200" checked /><span><strong class="anchor-time">22:00</strong>准时洗澡 · 今日下班信号</span></label>
+          <label class="rem-slot-row"><input type="checkbox" value="2300" checked /><span><strong class="anchor-time">23:00</strong>手机放远处充电 · 准时睡觉</span></label>
+        </div>
+        <button class="primary-btn" id="confirmReminderBtn" style="margin-top:14px;">生成手机日历提醒（5 天）</button>
       </div>
     </div>
   </div>
@@ -3449,37 +3574,79 @@
       renderAnchors();
     };
 
-    // Export Daily Physical Order Anchors to Phone Calendar (.ics)
-    const exportCalendarBtn = document.getElementById('exportCalendarBtn');
-    if (exportCalendarBtn) {
-      exportCalendarBtn.addEventListener('click', () => {
+    // Daily Order Calendar Reminder Picker (up to 5 selectable days with ✓)
+    const reminderMask = document.getElementById('reminderMask');
+    const openReminderBtn = document.getElementById('openReminderBtn');
+    const remDayGrid = document.getElementById('remDayGrid');
+    const remDayCount = document.getElementById('remDayCount');
+    const confirmReminderBtn = document.getElementById('confirmReminderBtn');
+    let remDays = [];
+
+    function buildReminderDays() {
+      const wkNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const base = new Date();
+      remDays = [];
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        const label = i === 0 ? '今天' : i === 1 ? '明天' : i === 2 ? '后天' : wkNames[d.getDay()];
+        remDays.push({
+          idx: i,
+          date: d,
+          label,
+          md: `${d.getMonth() + 1}/${d.getDate()}`,
+          selected: true
+        });
+      }
+      renderReminderDays();
+    }
+
+    function renderReminderDays() {
+      if (!remDayGrid) return;
+      remDayGrid.innerHTML = remDays.map((d) => `
+        <button type="button" class="rem-day-chip ${d.selected ? 'selected' : ''}" onclick="toggleRemDay(${d.idx})">
+          <span class="rem-day-wk">${d.label}</span>
+          <span class="rem-day-md">${d.md}</span>
+          <span class="rem-day-ck">✓</span>
+        </button>
+      `).join('');
+      const cnt = remDays.filter((d) => d.selected).length;
+      if (remDayCount) remDayCount.textContent = `已选 ${cnt} / 5 天`;
+      if (confirmReminderBtn) {
+        confirmReminderBtn.disabled = cnt === 0;
+        confirmReminderBtn.textContent = cnt ? `生成手机日历提醒（${cnt} 天）` : '请至少勾选 1 天';
+      }
+    }
+
+    window.toggleRemDay = (idx) => {
+      if (!remDays[idx]) return;
+      remDays[idx].selected = !remDays[idx].selected;
+      renderReminderDays();
+    };
+
+    if (openReminderBtn) {
+      openReminderBtn.addEventListener('click', () => {
+        buildReminderDays();
+        reminderMask.classList.add('open');
+      });
+    }
+    document.getElementById('closeReminderBtn').addEventListener('click', () => reminderMask.classList.remove('open'));
+    reminderMask.addEventListener('click', (e) => { if (e.target === reminderMask) reminderMask.classList.remove('open'); });
+
+    if (confirmReminderBtn) {
+      confirmReminderBtn.addEventListener('click', () => {
+        const pickedDays = remDays.filter((d) => d.selected);
+        const slotChecks = [...document.querySelectorAll('#remSlotList input:checked')].map((el) => el.value);
+        if (!pickedDays.length) return showToast('请至少勾选 1 天');
+        if (!slotChecks.length) return showToast('请至少勾选 1 个提醒时段');
+
+        const slotMeta = {
+          '0700': { sh: '070000', eh: '073000', summary: '🌅 早起出门 · 去公园运动 30 分钟', desc: 'GapShore 每日物理秩序：用晨光和出汗重启身体节律，不赖床刷手机。' },
+          '2200': { sh: '220000', eh: '222000', summary: '🚿 准时洗澡 · 今日下班信号', desc: 'GapShore 每日物理秩序：洗完澡不再看招聘软件，彻底停止焦虑内耗。' },
+          '2300': { sh: '230000', eh: '231500', summary: '🌙 手机放远处充电 · 准时睡觉', desc: 'GapShore 每日物理秩序：睡个好觉，是明天还能稳住心态的最大本钱。' }
+        };
         const now = new Date();
         const pad = (n) => String(n).padStart(2, '0');
-        const ymd = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
         const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-        const events = [
-          {
-            uid: 'gapshore-anchor-0700@gapshore.app',
-            start: `${ymd}T070000`,
-            end: `${ymd}T073000`,
-            summary: '🌅 早起出门 · 去公园运动 30 分钟',
-            desc: 'GapShore 每日物理秩序：用晨光和出汗重启身体节律，不赖床刷手机。'
-          },
-          {
-            uid: 'gapshore-anchor-2200@gapshore.app',
-            start: `${ymd}T220000`,
-            end: `${ymd}T222000`,
-            summary: '🚿 准时洗澡 · 今日下班信号',
-            desc: 'GapShore 每日物理秩序：洗完澡不再看招聘软件，彻底停止焦虑内耗。'
-          },
-          {
-            uid: 'gapshore-anchor-2300@gapshore.app',
-            start: `${ymd}T230000`,
-            end: `${ymd}T231500`,
-            summary: '🌙 手机放远处充电 · 准时睡觉',
-            desc: 'GapShore 每日物理秩序：睡个好觉，是明天还能稳住心态的最大本钱。'
-          }
-        ];
         const lines = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
@@ -3488,35 +3655,41 @@
           'METHOD:PUBLISH',
           'X-WR-CALNAME:GapShore 每日生活秩序'
         ];
-        events.forEach((ev) => {
-          lines.push(
-            'BEGIN:VEVENT',
-            `UID:${ev.uid}`,
-            `DTSTAMP:${stamp}`,
-            `DTSTART:${ev.start}`,
-            `DTEND:${ev.end}`,
-            'RRULE:FREQ=DAILY',
-            `SUMMARY:${ev.summary}`,
-            `DESCRIPTION:${ev.desc}`,
-            'BEGIN:VALARM',
-            'ACTION:DISPLAY',
-            `DESCRIPTION:${ev.summary}`,
-            'TRIGGER:PT0M',
-            'END:VALARM',
-            'END:VEVENT'
-          );
+        pickedDays.forEach((day) => {
+          const d = day.date;
+          const ymd = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+          slotChecks.forEach((code) => {
+            const meta = slotMeta[code];
+            if (!meta) return;
+            lines.push(
+              'BEGIN:VEVENT',
+              `UID:gapshore-${ymd}-${code}@gapshore.app`,
+              `DTSTAMP:${stamp}`,
+              `DTSTART:${ymd}T${meta.sh}`,
+              `DTEND:${ymd}T${meta.eh}`,
+              `SUMMARY:${meta.summary}`,
+              `DESCRIPTION:${meta.desc}`,
+              'BEGIN:VALARM',
+              'ACTION:DISPLAY',
+              `DESCRIPTION:${meta.summary}`,
+              'TRIGGER:PT0M',
+              'END:VALARM',
+              'END:VEVENT'
+            );
+          });
         });
         lines.push('END:VCALENDAR', '');
         const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'gapshore-daily-order.ics';
+        a.download = `gapshore-order-${pickedDays.length}days.ics`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('已生成 3 个每日提醒，用手机日历打开即可导入 🔔');
+        reminderMask.classList.remove('open');
+        showToast(`已生成 ${pickedDays.length} 天共 ${pickedDays.length * slotChecks.length} 条提醒，用手机日历打开即可 🔔`);
       });
     }
 
