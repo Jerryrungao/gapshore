@@ -54,6 +54,17 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS long_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    author TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    images_json TEXT DEFAULT '[]',
+    reactions INTEGER NOT NULL DEFAULT 1,
+    ip TEXT DEFAULT '',
+    created_at INTEGER NOT NULL
+  );
 `);
 
 function getKV(key, fallback) {
@@ -373,16 +384,26 @@ function loadPublicData() {
       images: JSON.parse(s.images_json || '[]')
     }));
 
+  const longPosts = db
+    .prepare('SELECT id, author, title, content, images_json, reactions, created_at FROM long_posts ORDER BY id DESC LIMIT 60')
+    .all()
+    .map(lp => ({
+      ...lp,
+      images: JSON.parse(lp.images_json || '[]'),
+      timeLabel: formatRelTime(lp.created_at)
+    }));
+
   const totalHugs = db.prepare("SELECT COALESCE(SUM(reactions), 0) AS s FROM posts WHERE type = 'vent'").get().s;
   const guideCount = db.prepare("SELECT COUNT(*) AS c FROM posts WHERE type = 'guide'").get().c;
   const visits = Number(getKV('visits', '128'));
   const settings = JSON.parse(getKV('settings', '{}'));
 
   return {
-    stats: { visits, totalHugs, guideCount, ventCount: vents.length },
+    stats: { visits, totalHugs, guideCount, ventCount: vents.length, longCount: longPosts.length + stories.length },
     vents,
     guides,
     stories,
+    longPosts,
     settings
   };
 }
@@ -455,6 +476,54 @@ const server = http.createServer(async (req, res) => {
       db.prepare('UPDATE posts SET reactions = reactions + 1 WHERE id = ?').run(id);
       const row = db.prepare('SELECT id, reactions FROM posts WHERE id = ?').get(id);
       if (!row) return sendJson(res, 404, { error: '帖子不存在' });
+      return sendJson(res, 200, row);
+    }
+
+    if (pathname === '/api/long-posts' && method === 'POST') {
+      const ip = getClientIp(req);
+      if (!checkRateLimit(`long:${ip}`, 3, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { error: '发布长文太频繁啦，稍后再试吧' });
+      }
+      const body = await readJsonBody(req, 15 * 1024 * 1024);
+      const author = String(body.author || '').trim().slice(0, 24) || '匿名作者';
+      const title = String(body.title || '').trim().slice(0, 60);
+      const content = String(body.content || '').trim().slice(0, 5000);
+      if (!title || !content) {
+        return sendJson(res, 400, { error: '长文需要填写标题和正文哦' });
+      }
+      if (containsSpam(title) || containsSpam(content) || containsSpam(author)) {
+        return sendJson(res, 400, { error: '内容触发了防广告过滤，请调整后再试' });
+      }
+      const savedImages = [];
+      if (Array.isArray(body.images)) {
+        body.images.slice(0, 9).forEach(dataUrl => {
+          const saved = saveBase64Image(dataUrl);
+          if (saved) savedImages.push(saved);
+        });
+      }
+      const now = Date.now();
+      const result = db
+        .prepare('INSERT INTO long_posts (author, title, content, images_json, reactions, ip, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)')
+        .run(author, title, content, JSON.stringify(savedImages), ip, now);
+
+      return sendJson(res, 201, {
+        id: Number(result.lastInsertRowid),
+        author,
+        title,
+        content,
+        images: savedImages,
+        reactions: 1,
+        created_at: now,
+        timeLabel: '刚刚'
+      });
+    }
+
+    const reactLongMatch = pathname.match(/^\/api\/long-posts\/(\d+)\/react$/);
+    if (reactLongMatch && method === 'POST') {
+      const id = Number(reactLongMatch[1]);
+      db.prepare('UPDATE long_posts SET reactions = reactions + 1 WHERE id = ?').run(id);
+      const row = db.prepare('SELECT id, reactions FROM long_posts WHERE id = ?').get(id);
+      if (!row) return sendJson(res, 404, { error: '长文不存在' });
       return sendJson(res, 200, row);
     }
 
