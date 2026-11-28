@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GapShore · 失业自救指南</title>
-  <meta name="description" content="GapShore 失业自救指南：一份写给普通职场人的情绪出口与实操手册，包含个人 2 年失业真实时间线、现金流计算器、匿名树洞与过来人大实话。" />
+  <meta name="description" content="GapShore 失业自救指南：一份写给普通职场人的情绪出口与生活秩序手册，包含个人 2 年失业真实时间线、每日微行动、匿名树洞与过来人大实话。" />
   <meta name="theme-color" content="#F6F7F9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -2436,17 +2436,68 @@
       localStorage.setItem('gs_dark', isDark ? '1' : '0');
     });
 
-    // Hold-to-Breathe + Fortune Blind Box Fusion
+    // Hold-to-Breathe + Fortune Blind Box Fusion (36 grounded micro-actions)
     const fortunes = [
+      // 1. 身体与自然
       { badge: '第 01 签 · 稳住节奏', quote: '“别在情绪最低谷时，做任何花钱的决定。”', act: '去楼下走 20 分钟，只看树和天空，不刷招聘软件。', preferPhoto: true },
-      { badge: '第 02 签 · 拥抱生活', quote: '“失业并不是丢掉所有一切，你依然拥有今天的好天气。”', act: '认真给自己做一顿热饭，或者买一杯喜欢的咖啡。', preferPhoto: true },
-      { badge: '第 03 签 · 小步行动', quote: '“行动先于完美，先投 3 家练手就赢过 90% 的内耗。”', act: '只改简历里的 1 段经历，改完就奖励自己彻底休息。', preferPhoto: false },
-      { badge: '第 04 签 · 摆脱羞耻', quote: '“裁员是商业周期的副产品，不是对你个人价值的宣判。”', act: '把手机里用不上的自动扣费会员退订掉 2 个。', preferPhoto: false },
-      { badge: '第 05 签 · 慢慢来', quote: '“我也曾空窗整整两年，最后还是一步步走了出来。”', act: '今晚 11 点半前放下手机，给自己一个踏实的好觉。', preferPhoto: false },
-      { badge: '第 06 签 · 守住本金', quote: '“在焦虑时看到的所有暴富捷径，99% 都是冲着你赔偿金来的。”', act: '打开上面的现金流计算器，把安全垫月数清清楚楚算一遍。', preferPhoto: false }
+      { badge: '第 02 签 · 晒晒太阳', quote: '“阳光不要钱，但对低谷期的大脑最管用。”', act: '趁今天有光，去公园长椅坐 15 分钟，拍一张树影或天空。', preferPhoto: true },
+      { badge: '第 03 签 · 出点微汗', quote: '“身体动起来，脑子里的胡思乱想就会自动静音。”', act: '出门快走 3000 步，或者在家跟着做 10 分钟拉伸。', preferPhoto: true },
+      { badge: '第 04 签 · 换个空间', quote: '“别把床变成工位，也别把焦虑留在枕头边。”', act: '带水杯去附近的免费图书馆、公园或咖啡角坐 1 小时。', preferPhoto: true },
+      { badge: '第 05 签 · 感受季节', quote: '“忙着赶路的那几年，你多久没认真看过傍晚的天了？”', act: '傍晚出门买趟菜或散步，顺手拍一张今天的晚霞或街景。', preferPhoto: true },
+      { badge: '第 06 签 · 深呼一口气', quote: '“你不需要一口气想明白未来三年，把今天过稳就够了。”', act: '站在窗边喝完一大杯温水，把肩膀彻底松下来。', preferPhoto: false },
+
+      // 2. 好好吃饭与生活
+      { badge: '第 07 签 · 拥抱生活', quote: '“失业并不是丢掉所有一切，你依然拥有今天的好天气。”', act: '认真给自己做一顿热饭，或者买一杯喜欢的咖啡。', preferPhoto: true },
+      { badge: '第 08 签 · 烟火气', quote: '“能把自己喂饱、照顾好，本身就是很了不起的能力。”', act: '去菜市场亲手挑两样新鲜蔬菜，今天不点外卖。', preferPhoto: true },
+      { badge: '第 09 签 · 仪式感', quote: '“日子再紧巴，也别用敷衍吃饭来惩罚自己。”', act: '把今天的午饭好好盛在盘子里，不刷手机专心吃完。', preferPhoto: true },
+      { badge: '第 10 签 · 犒劳自己', quote: '“允许自己在没有 offer 的日子里，也理直气壮地开心一下。”', act: '花不到 15 块钱，买一样今天最想吃的水果或小零食。', preferPhoto: true },
+      { badge: '第 11 签 · 喝口热的', quote: '“胃里暖了，心里的慌张通常会退掉一半。”', act: '给自己泡一杯热茶、热牛奶或豆浆，慢悠悠喝完。', preferPhoto: true },
+      { badge: '第 12 签 · 好好洗漱', quote: '“哪怕今天不出门，也要像见重要的人一样照顾自己。”', act: '换下一身睡衣，洗把脸、理理头发，精神利落地过完今天。', preferPhoto: false },
+
+      // 3. 空间秩序与断舍离
+      { badge: '第 13 签 · 桌面秩序', quote: '“控制不了大环境，但你可以掌控眼前这张桌子。”', act: '花 5 分钟把书桌或床头柜清干净，只留今天要用的东西。', preferPhoto: true },
+      { badge: '第 14 签 · 换床单', quote: '“生活重启，往往是从晒一床干净被子开始的。”', act: '把枕套或床单丢进洗衣机，顺手把房间窗户打开通风 15 分钟。', preferPhoto: true },
+      { badge: '第 15 签 · 数字清仓', quote: '“手机里的信息噪音，比你想象的更消耗心力。”', act: '删掉手机里 10 张没用的截图，取关 3 个只会贩卖焦虑的账号。', preferPhoto: false },
+      { badge: '第 16 签 · 扔掉三样', quote: '“把旧东西清出去，新运气才找得到落脚的地方。”', act: '在房间里找出 3 件过期或一年没用过的杂物，果断丢进垃圾桶。', preferPhoto: false },
+      { badge: '第 17 签 · 收纳衣物', quote: '“秩序感不是大口号，是一叠叠放整齐的衣服。”', act: '把椅背上堆着的衣服叠好或挂进衣柜，让卧室立刻清爽。', preferPhoto: true },
+      { badge: '第 18 签 · 关掉红点', quote: '“你不需要秒回这个世界，先把注意力还给自己。”', act: '给短视频 App 设一个 1 小时使用限额，顺手清掉无用推送通知。', preferPhoto: false },
+
+      // 4. 轻求职与微推进
+      { badge: '第 19 签 · 小步行动', quote: '“行动先于完美，先投 3 家练手就赢过 90% 的内耗。”', act: '只改简历里的 1 段经历，改完就奖励自己彻底休息。', preferPhoto: false },
+      { badge: '第 20 签 · 精准一投', quote: '“把成就感从‘HR 已读不回’抢回到自己手里。”', act: '今天只认真看 2 个匹配度高的岗位，投完就关掉招聘软件。', preferPhoto: false },
+      { badge: '第 21 签 · 盘点战绩', quote: '“你只是暂时没在岗位上，不是失去了过去几年攒下的本事。”', act: '在备忘录写下 3 件你以前工作里解决得最漂亮的小事。', preferPhoto: false },
+      { badge: '第 22 签 · 模拟问答', quote: '“面试紧张很正常，把最怕被问的那一题提前说顺就不慌了。”', act: '对着镜子或手机录音，把“为什么离职”用 30 秒自然说一遍。', preferPhoto: false },
+      { badge: '第 23 签 · 看个新技能', quote: '“空窗期最好的复利，是每天往自己脑子里装一点新东西。”', act: '花 15 分钟看一条行业干货视频或学一个实用的 AI/办公小技巧。', preferPhoto: false },
+      { badge: '第 24 签 · 借力同行', quote: '“一个人闷头想容易钻牛角尖，换双眼睛看立刻就透亮了。”', act: '给 1 位信得过的前同事或老朋友发句问候，顺便聊聊行业近况。', preferPhoto: false },
+
+      // 5. 财务止损与清醒
+      { badge: '第 25 签 · 摆脱羞耻', quote: '“裁员是商业周期的副产品，不是对你个人价值的宣判。”', act: '把手机里用不上的自动扣费会员退订掉 2 个。', preferPhoto: false },
+      { badge: '第 26 签 · 守住本金', quote: '“在焦虑时看到的所有暴富捷径，99% 都是冲着你存款来的。”', act: '拿纸笔或备忘录写下存款与每月最低固定开销，算清能撑几个月。', preferPhoto: false },
+      { badge: '第 27 签 · 核对保障', quote: '“把兜底的事办妥，心里就不会总悬着一块石头。”', act: '打开电子社保卡查一下医保状态和失业金申领条件，做到心里有数。', preferPhoto: false },
+      { badge: '第 28 签 · 记账三天', quote: '“看清钱去了哪里，你就重新拿回了对生活的安全感。”', act: '把今天花的每一笔钱随手记在备忘录里，不批判，只记录。', preferPhoto: false },
+      { badge: '第 29 签 · 拒绝割韭菜', quote: '“越是迷茫的时候，越不要急着报几千块的焦虑培训班。”', act: '把购物车里非必需的东西先放 48 小时，保护好每一分安全垫。', preferPhoto: false },
+      { badge: '第 30 签 · 变现闲置', quote: '“屋子变空、钱包进账，一举两得的小确幸。”', act: '挑 1 件闲置数码、书或衣物挂上二手平台，给生活回点小血。', preferPhoto: true },
+
+      // 6. 睡眠与情绪安顿
+      { badge: '第 31 签 · 慢慢来', quote: '“我也曾空窗整整两年，最后还是一步步走了出来。”', act: '今晚 11 点前把手机放到够不到的地方充电，给自己一个踏实的好觉。', preferPhoto: false },
+      { badge: '第 32 签 · 准时下班', quote: '“找工作也是工作，到了晚上就该允许自己准时下班。”', act: '今晚 22:00 准时去洗个热水澡，洗完彻底不碰招聘软件。', preferPhoto: false },
+      { badge: '第 33 签 · 情绪卸载', quote: '“把心事倒出来，它就不再是一个人扛着的秘密。”', act: '去树洞随手写两句今天最真实的感受，或者给别人点一个抱抱。', preferPhoto: false },
+      { badge: '第 34 签 · 听首老歌', quote: '“音乐是最低成本的避风港，累了就躲进去歇 5 分钟。”', act: '戴上耳机完整听完 2 首你以前最喜欢的老歌，什么都不想。', preferPhoto: false },
+      { badge: '第 35 签 · 夸夸自己', quote: '“你已经在很努力地扛住生活了，别总拿放大镜挑自己的刺。”', act: '睡前在心里对自己说一句：今天也平安度过了，辛苦了。', preferPhoto: false },
+      { badge: '第 36 签 · 允许慢半拍', quote: '“人生不是百米冲刺，空窗期只是你在路边系个鞋带。”', act: '挑一本想看很久的书或电影，今晚安心看 30 分钟，不带一点愧疚。', preferPhoto: true }
     ];
     let currentFortune = fortunes[0];
-    let fortuneCursor = Math.floor(Math.random() * fortunes.length);
+    let fortuneDeck = [];
+    function nextFortune() {
+      if (!fortuneDeck.length) {
+        fortuneDeck = fortunes.map((_, i) => i);
+        for (let i = fortuneDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fortuneDeck[i], fortuneDeck[j]] = [fortuneDeck[j], fortuneDeck[i]];
+        }
+      }
+      return fortunes[fortuneDeck.pop()];
+    }
     const ritualCard = document.getElementById('ritualCard');
     const breathPad = document.getElementById('breathPad');
     const haloInner = document.getElementById('haloInner');
@@ -2503,8 +2554,7 @@
 
       if (reached >= 0.35) {
         if (navigator.vibrate) navigator.vibrate([12, 30, 18]);
-        currentFortune = fortunes[fortuneCursor % fortunes.length];
-        fortuneCursor++;
+        currentFortune = nextFortune();
         document.getElementById('fBadge').textContent = currentFortune.badge;
         document.getElementById('fQuote').textContent = currentFortune.quote;
         document.getElementById('fAct').innerHTML = '<strong>今日最小行动：</strong>' + currentFortune.act;
