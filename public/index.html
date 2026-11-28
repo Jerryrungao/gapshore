@@ -2346,6 +2346,15 @@
         const cmts = v.comments || [];
         const heatScore = hugs + comforts + likes + cmts.length * 3;
         const cardStyle = getVentColorStyle(v.id, heatScore, vtag);
+        const vImgs = (v.images && v.images.length) ? v.images : (v.image_url ? [v.image_url] : []);
+        let imgHtml = '';
+        if (vImgs.length === 1) {
+          imgHtml = `<img src="${escapeHtml(vImgs[0])}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />`;
+        } else if (vImgs.length === 2) {
+          imgHtml = `<div class="photo-grid-2">${vImgs.map(u => `<div class="photo-tile" onclick="openLightbox('${escapeHtml(u)}')"><img src="${escapeHtml(u)}" alt="树洞配图" /></div>`).join('')}</div>`;
+        } else if (vImgs.length >= 3) {
+          imgHtml = `<div class="cmt-imgs" style="margin-bottom:10px;">${vImgs.slice(0, 3).map(u => `<img src="${escapeHtml(u)}" onclick="openLightbox(this.src)" alt="树洞配图" />`).join('')}</div>`;
+        }
         return `
           <div class="post-card" style="${cardStyle}">
             <div class="post-meta">
@@ -2353,7 +2362,7 @@
               <span>${escapeHtml(v.author)} · ${escapeHtml(v.timeLabel)}</span>
             </div>
             <div class="post-body">${escapeHtml(v.content)}</div>
-            ${v.image_url ? `<img src="${escapeHtml(v.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
+            ${imgHtml}
             <div class="emo-bar">
               <div class="emo-group">
                 <button class="emo-btn ${state.likedIds.has(v.id + ':hug') ? 'active' : ''}" onclick="reactVent(${v.id}, 'hug')" title="抱抱">🫂 ${hugs}</button>
@@ -3507,8 +3516,10 @@
       document.getElementById('postContent').placeholder = isLong
         ? '写下你的完整经历或阶段故事，支持分段换行...'
         : (isGuide ? '分享一条过来人大实话或避坑建议...' : '写一句此刻的心情或大实话...');
-      postImageInput.multiple = isLong;
-      uploadLabel.textContent = isLong ? '📷 批量配图（最多 9 张，自动等大网格）' : '📷 拍照 / 配一张图（可选）';
+      postImageInput.multiple = isLong || isVent;
+      uploadLabel.textContent = isLong
+        ? '📷 批量配图（最多 9 张，自动等大网格）'
+        : (isVent ? '📷 拍照 / 配图（可选，最多 3 张）' : '📷 配一张图（可选，自动压缩）');
       document.getElementById('sheetTitle').textContent = isGuide ? '投稿我的自救建议' : (isLong ? '写一篇匿名长文' : '匿名树洞');
     }
 
@@ -3569,17 +3580,20 @@
     postImageInput.addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      if (postType.value === 'long') {
+      if (postType.value === 'long' || postType.value === 'vent') {
+        const limit = postType.value === 'long' ? 9 : 3;
         pendingMultiImages = [];
-        for (const f of files.slice(0, 9)) {
-          pendingMultiImages.push(await compressImgFile(f, 900));
+        for (const f of files.slice(0, limit)) {
+          pendingMultiImages.push(await compressImgFile(f, 850));
         }
+        pendingImageData = pendingMultiImages[0] || '';
         uploadPreview.style.display = 'none';
         multiThumbPreview.innerHTML = pendingMultiImages.map(u => `<img src="${u}" />`).join('');
         multiThumbPreview.style.display = 'grid';
-        uploadLabel.textContent = `✅ 已选 ${pendingMultiImages.length} 张图（点击可重选）`;
+        uploadLabel.textContent = `✅ 已选 ${pendingMultiImages.length} 张图（最多 ${limit} 张，点击可重选）`;
       } else {
         pendingImageData = await compressImgFile(files[0], 900);
+        pendingMultiImages = [pendingImageData];
         multiThumbPreview.style.display = 'none';
         uploadPreview.src = pendingImageData;
         uploadPreview.style.display = 'block';
@@ -3623,22 +3637,28 @@
         } else {
           let data;
           const finalTag = mode === 'vent' ? selectedVentCat : postTag.value;
+          const sendImgs = pendingMultiImages.length ? pendingMultiImages.slice(0, 3) : (pendingImageData ? [pendingImageData] : []);
           if (isStaticMode) {
             data = {
               id: Date.now(),
               type: mode,
               tag: finalTag,
               author: author || '匿名同行者',
-              content: content || (mode === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'),
-              image_url: pendingImageData,
+              content: content || (mode === 'vent' ? '分享了此刻的照片' : '分享了一张实用配图'),
+              image_url: sendImgs[0] || '',
+              images: sendImgs,
               reactions: 1,
+              hugs: 1,
+              comforts: 0,
+              likes: 0,
+              comments: [],
               timeLabel: '刚刚'
             };
           } else {
             const res = await fetch('/api/posts', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ type: mode, tag: finalTag, author, content, imageData: pendingImageData })
+              body: JSON.stringify({ type: mode, tag: finalTag, author, content, imageData: sendImgs[0] || '', images: sendImgs })
             });
             data = await res.json();
             if (!res.ok) return showToast(data.error || '发布失败');

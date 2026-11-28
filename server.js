@@ -384,6 +384,14 @@ function formatRelTime(ts) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function parsePostImages(raw) {
+  if (!raw) return [];
+  if (raw.startsWith('[')) {
+    try { return JSON.parse(raw).filter(Boolean); } catch { return []; }
+  }
+  return [raw];
+}
+
 function loadPublicData() {
   const emoRows = db.prepare('SELECT post_id, comforts, likes FROM post_emotions').all();
   const emoMap = new Map(emoRows.map(r => [r.post_id, r]));
@@ -410,8 +418,11 @@ function loadPublicData() {
     .all()
     .map(p => {
       const em = emoMap.get(p.id) || { comforts: 0, likes: 0 };
+      const imgs = parsePostImages(p.image_url);
       return {
         ...p,
+        image_url: imgs[0] || '',
+        images: imgs,
         hugs: p.reactions,
         comforts: em.comforts,
         likes: em.likes,
@@ -487,19 +498,27 @@ const server = http.createServer(async (req, res) => {
         : (body.tag === '困境/求助' ? '困境/求助' : '心情/生活');
       const author = String(body.author || '').trim().slice(0, 24) || '匿名同行者';
       const content = String(body.content || '').trim().slice(0, 800);
-      if (!content && !body.imageData) {
+      const rawImgs = Array.isArray(body.images) && body.images.length
+        ? body.images.slice(0, 3)
+        : (body.imageData ? [body.imageData] : []);
+      if (!content && rawImgs.length === 0) {
         return sendJson(res, 400, { error: '写点文字或配一张图再发布吧' });
       }
       if (containsSpam(content) || containsSpam(author)) {
         return sendJson(res, 400, { error: '内容触发了防广告过滤，请调整后再试' });
       }
-      const imageUrl = body.imageData ? saveBase64Image(body.imageData) : '';
+      const savedUrls = [];
+      rawImgs.forEach(d => {
+        const u = saveBase64Image(d);
+        if (u) savedUrls.push(u);
+      });
+      const storedImgVal = savedUrls.length > 1 ? JSON.stringify(savedUrls) : (savedUrls[0] || '');
       const now = Date.now();
       const result = db
         .prepare(
           'INSERT INTO posts (type, tag, author, content, image_url, reactions, ip, created_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)'
         )
-        .run(type, tag, author, content || (type === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'), imageUrl, ip, now);
+        .run(type, tag, author, content || (type === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'), storedImgVal, ip, now);
 
       return sendJson(res, 201, {
         id: Number(result.lastInsertRowid),
@@ -507,8 +526,13 @@ const server = http.createServer(async (req, res) => {
         tag,
         author,
         content: content || (type === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'),
-        image_url: imageUrl,
+        image_url: savedUrls[0] || '',
+        images: savedUrls,
         reactions: 1,
+        hugs: 1,
+        comforts: 0,
+        likes: 0,
+        comments: [],
         created_at: now,
         timeLabel: '刚刚'
       });
