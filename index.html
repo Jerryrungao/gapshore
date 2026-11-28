@@ -735,7 +735,7 @@
       bottom: 0;
       width: 100%;
       max-width: 460px;
-      height: 74vh;
+      height: 85vh;
       background: var(--card);
       border-radius: 22px 22px 0 0;
       z-index: 115;
@@ -2356,11 +2356,11 @@
             ${v.image_url ? `<img src="${escapeHtml(v.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
             <div class="emo-bar">
               <div class="emo-group">
-                <button class="emo-btn ${state.likedIds.has(v.id + ':hug') ? 'active' : ''}" onclick="reactVent(${v.id}, 'hug')">🫂 抱抱 ${hugs}</button>
-                <button class="emo-btn ${state.likedIds.has(v.id + ':comfort') ? 'active' : ''}" onclick="reactVent(${v.id}, 'comfort')">🤍 安慰 ${comforts}</button>
-                <button class="emo-btn ${state.likedIds.has(v.id + ':like') ? 'active' : ''}" onclick="reactVent(${v.id}, 'like')">👍 ${likes}</button>
+                <button class="emo-btn ${state.likedIds.has(v.id + ':hug') ? 'active' : ''}" onclick="reactVent(${v.id}, 'hug')" title="抱抱">🫂 ${hugs}</button>
+                <button class="emo-btn ${state.likedIds.has(v.id + ':comfort') ? 'active' : ''}" onclick="reactVent(${v.id}, 'comfort')" title="安慰摸摸头">🫶 ${comforts}</button>
+                <button class="emo-btn ${state.likedIds.has(v.id + ':like') ? 'active' : ''}" onclick="reactVent(${v.id}, 'like')" title="点赞">👍 ${likes}</button>
               </div>
-              <button class="emo-btn" onclick="openCommentDrawer(${v.id})">💬 ${cmts.length}</button>
+              <button class="emo-btn" onclick="openCommentDrawer(${v.id})" title="评论">💬 ${cmts.length}</button>
             </div>
           </div>
         `;
