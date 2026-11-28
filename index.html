@@ -2897,19 +2897,21 @@
       postType.value = mode;
       const isGuide = mode === 'guide';
       const isLong = mode === 'long';
+      const isVent = mode === 'vent';
       modeChooser.style.display = isGuide ? 'none' : 'grid';
       document.querySelectorAll('#modeChooser .mode-card').forEach(c => {
         c.classList.toggle('active', c.dataset.mode === mode);
       });
       postTag.style.display = isGuide ? 'block' : 'none';
       postTitle.style.display = isLong ? 'block' : 'none';
-      document.getElementById('postContent').rows = isLong ? 6 : 4;
+      document.getElementById('postAuthor').style.display = isVent ? 'none' : 'block';
+      document.getElementById('postContent').rows = isLong ? 6 : 3;
       document.getElementById('postContent').placeholder = isLong
         ? '写下你的完整经历或阶段故事，支持分段换行...'
-        : (isGuide ? '分享一条过来人大实话或避坑建议...' : '写下你现在的心情，这里有人听你说...');
+        : (isGuide ? '分享一条过来人大实话或避坑建议...' : '写一句此刻的心情或大实话...');
       postImageInput.multiple = isLong;
-      uploadLabel.textContent = isLong ? '📷 批量配图（最多 9 张，自动等大网格）' : '📷 配一张图（可选，自动压缩）';
-      document.getElementById('sheetTitle').textContent = isGuide ? '投稿我的自救建议' : (isLong ? '写一篇匿名长文 / 过程' : '选择发布方式');
+      uploadLabel.textContent = isLong ? '📷 批量配图（最多 9 张，自动等大网格）' : '📷 拍照 / 配一张图（可选）';
+      document.getElementById('sheetTitle').textContent = isGuide ? '投稿我的自救建议' : (isLong ? '写一篇匿名长文' : '匿名树洞');
     }
 
     function openSheet(mode) {
