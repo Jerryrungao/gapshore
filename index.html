@@ -1563,6 +1563,11 @@
             <h2 style="font-size:17px;">此刻的心声</h2>
             <button class="act-btn" id="openVentBtn">+ 写树洞 / 长文</button>
           </div>
+          <div class="filter-row" id="ventFilterRow">
+            <button class="pill active" data-vtag="全部">全部</button>
+            <button class="pill" data-vtag="困境/求助">🆘 困境/求助</button>
+            <button class="pill" data-vtag="心情/生活">🌤️ 心情/生活</button>
+          </div>
           <div id="ventFeed"></div>
         </div>
 
@@ -1741,6 +1746,10 @@
       <option value="赔偿">标签：赔偿</option>
       <option value="上岸">标签：上岸</option>
     </select>
+    <div id="ventCatRow" style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" class="pill active" data-vcat="心情/生活" style="flex:1;text-align:center;">🌤️ 心情 / 生活</button>
+      <button type="button" class="pill" data-vcat="困境/求助" style="flex:1;text-align:center;">🆘 困境 / 求助</button>
+    </div>
     <input type="text" id="postTitle" placeholder="长文标题（例如：被裁第 30 天，我是怎么稳住的）" style="display:none;" />
     <input type="text" id="postAuthor" placeholder="昵称（留空则显示：匿名同行者）" />
     <textarea id="postContent" rows="4" placeholder="写下你现在的心情，或一条想送给后来者的大实话..."></textarea>
@@ -2189,17 +2198,21 @@
     const openCommentIds = new Set();
     const pendingCmtImgs = {};
 
-    const VENT_HUES = [
+    const LIFE_HUES = [
       '222, 98, 98',   // 暖桃红
-      '59, 130, 246',  // 柔海蓝
       '13, 148, 136',  // 薄荷青
-      '124, 58, 237',  // 丁香紫
       '217, 119, 6'    // 暖琥珀
     ];
+    const HELP_HUES = [
+      '59, 130, 246',  // 深海蓝
+      '124, 58, 237'   // 丁香紫
+    ];
+    let currentVentTag = '全部';
+    let selectedVentCat = '心情/生活';
 
-    function getVentColorStyle(id, score) {
-      const rgb = VENT_HUES[Math.abs(Number(id) || 0) % VENT_HUES.length];
-      // 互动越多颜色越浓郁加深（分 4 档平滑增强，同时保证日夜间文字可读）
+    function getVentColorStyle(id, score, vtag) {
+      const pool = vtag === '困境/求助' ? HELP_HUES : LIFE_HUES;
+      const rgb = pool[Math.abs(Number(id) || 0) % pool.length];
       const bgAlpha = score >= 80 ? 0.22 : (score >= 40 ? 0.16 : (score >= 10 ? 0.10 : 0.05));
       const bdAlpha = score >= 80 ? 0.65 : (score >= 40 ? 0.45 : (score >= 10 ? 0.28 : 0.16));
       return `background:rgba(${rgb},${bgAlpha});border:1px solid rgba(${rgb},${bdAlpha});border-left:4px solid rgba(${rgb},${Math.min(0.95, bdAlpha + 0.25)});`;
@@ -2214,18 +2227,30 @@
 
     function renderVents() {
       const box = document.getElementById('ventFeed');
-      box.innerHTML = state.vents.map(v => {
+      const list = state.vents.filter(v => {
+        const vt = v.tag === '困境/求助' ? '困境/求助' : '心情/生活';
+        return currentVentTag === '全部' || vt === currentVentTag;
+      });
+      if (!list.length) {
+        box.innerHTML = `<div class="post-card" style="text-align:center;color:var(--muted);font-size:13.5px;">这个分类下还没有树洞，点右上角来写第一条吧 🌿</div>`;
+        return;
+      }
+      box.innerHTML = list.map(v => {
+        const vtag = v.tag === '困境/求助' ? '困境/求助' : '心情/生活';
         const hugs = v.hugs ?? v.reactions ?? 0;
         const comforts = v.comforts ?? 0;
         const likes = v.likes ?? 0;
         const cmts = v.comments || [];
         const heatScore = hugs + comforts + likes + cmts.length * 3;
-        const cardStyle = getVentColorStyle(v.id, heatScore);
+        const cardStyle = getVentColorStyle(v.id, heatScore, vtag);
         const isOpen = openCommentIds.has(v.id);
         const imgsDraft = pendingCmtImgs[v.id] || [];
         return `
           <div class="post-card" style="${cardStyle}">
-            <div class="post-meta"><span>${escapeHtml(v.author)}</span><span>${escapeHtml(v.timeLabel)}</span></div>
+            <div class="post-meta">
+              <span class="tag">${vtag === '困境/求助' ? '🆘 困境/求助' : '🌤️ 心情/生活'}</span>
+              <span>${escapeHtml(v.author)} · ${escapeHtml(v.timeLabel)}</span>
+            </div>
             <div class="post-body">${escapeHtml(v.content)}</div>
             ${v.image_url ? `<img src="${escapeHtml(v.image_url)}" class="post-img" onclick="openLightbox(this.src)" alt="树洞配图" />` : ''}
             <div class="emo-bar">
@@ -3329,6 +3354,7 @@
       document.querySelectorAll('#modeChooser .mode-card').forEach(c => {
         c.classList.toggle('active', c.dataset.mode === mode);
       });
+      document.getElementById('ventCatRow').style.display = isVent ? 'flex' : 'none';
       postTag.style.display = isGuide ? 'block' : 'none';
       postTitle.style.display = isLong ? 'block' : 'none';
       document.getElementById('postAuthor').style.display = isVent ? 'none' : 'block';
@@ -3350,6 +3376,22 @@
       sheet.classList.remove('open');
       sheetBg.classList.remove('open');
     }
+    document.querySelectorAll('#ventFilterRow .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#ventFilterRow .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        currentVentTag = p.dataset.vtag;
+        renderVents();
+      });
+    });
+    document.querySelectorAll('#ventCatRow .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#ventCatRow .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        selectedVentCat = p.dataset.vcat;
+      });
+    });
+
     document.querySelectorAll('#modeChooser .mode-card').forEach(card => {
       card.addEventListener('click', () => applySheetMode(card.dataset.mode));
     });
@@ -3435,11 +3477,12 @@
           document.querySelector('#moodSubTabs [data-sub="long"]').click();
         } else {
           let data;
+          const finalTag = mode === 'vent' ? selectedVentCat : postTag.value;
           if (isStaticMode) {
             data = {
               id: Date.now(),
               type: mode,
-              tag: postTag.value,
+              tag: finalTag,
               author: author || '匿名同行者',
               content: content || (mode === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'),
               image_url: pendingImageData,
@@ -3450,7 +3493,7 @@
             const res = await fetch('/api/posts', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ type: mode, tag: postTag.value, author, content, imageData: pendingImageData })
+              body: JSON.stringify({ type: mode, tag: finalTag, author, content, imageData: pendingImageData })
             });
             data = await res.json();
             if (!res.ok) return showToast(data.error || '发布失败');

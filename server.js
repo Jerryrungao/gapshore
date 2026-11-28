@@ -482,7 +482,9 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readJsonBody(req);
       const type = body.type === 'guide' ? 'guide' : 'vent';
-      const tag = type === 'guide' ? String(body.tag || '心态').slice(0, 12) : '';
+      const tag = type === 'guide'
+        ? String(body.tag || '心态').slice(0, 12)
+        : (body.tag === '困境/求助' ? '困境/求助' : '心情/生活');
       const author = String(body.author || '').trim().slice(0, 24) || '匿名同行者';
       const content = String(body.content || '').trim().slice(0, 800);
       if (!content && !body.imageData) {
