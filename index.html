@@ -1693,7 +1693,10 @@
       <section class="panel" id="panel-action">
         <div class="section-head">
           <h2>今日行动 · 反焦虑</h2>
-          <span id="actionProgressLabel">0 / 3 已完成</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="actionProgressLabel">0 / 3 已完成</span>
+            <button class="act-btn" id="openLogFromActionBtn" style="font-size:12px;">+ 记投递</button>
+          </div>
         </div>
 
         <!-- Pinned Fortune Action with Photo Check-in -->
@@ -3230,7 +3233,7 @@
       logMask.classList.add('open');
     };
 
-    document.getElementById('openLogBtn').addEventListener('click', () => {
+    function openNewLogModal() {
       document.getElementById('logModalTitle').textContent = '📝 记一次投递 / 约面';
       document.getElementById('editLogId').value = '';
       document.getElementById('logCompany').value = '';
@@ -3241,7 +3244,9 @@
       document.getElementById('logStuck').value = '';
       syncLogFieldsVisibility();
       logMask.classList.add('open');
-    });
+    }
+    document.getElementById('openLogBtn').addEventListener('click', openNewLogModal);
+    document.getElementById('openLogFromActionBtn').addEventListener('click', openNewLogModal);
     document.getElementById('closeLogBtn').addEventListener('click', () => logMask.classList.remove('open'));
     logMask.addEventListener('click', e => { if (e.target === logMask) logMask.classList.remove('open'); });
     document.getElementById('saveLogBtn').addEventListener('click', () => {
