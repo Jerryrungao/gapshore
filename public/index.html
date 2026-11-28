@@ -18,6 +18,22 @@
       --muted: #6B7280;
       --border: #E8EBF0;
       --radius: 22px;
+      --header-bg: rgba(246, 247, 249, 0.9);
+      --body-text: #242933;
+      --soft-reply-bg: #FAF6F4;
+      --soft-reply-text: #4A2C25;
+    }
+    body.dark {
+      --bg-outer: #080A0F;
+      --bg-app: #10141D;
+      --card: #191F2C;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.08);
+      --header-bg: rgba(16, 20, 29, 0.9);
+      --body-text: #DCE1EB;
+      --soft-reply-bg: #232028;
+      --soft-reply-text: #F3D5CC;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -48,12 +64,12 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(246, 247, 249, 0.9);
+      background: var(--header-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       padding: 12px 16px 8px;
       border-bottom: 1px solid transparent;
-      transition: border-color 0.25s, box-shadow 0.25s;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.3s;
     }
     .top-header.scrolled {
       border-bottom-color: rgba(0, 0, 0, 0.06);
@@ -80,7 +96,7 @@
       text-decoration: none;
       color: var(--muted);
       font-size: 12px;
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--border);
       padding: 5px 10px;
       border-radius: 999px;
@@ -92,8 +108,8 @@
       height: 34px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #14171F;
-      color: #fff;
+      background: var(--text);
+      color: var(--bg-app);
       font-size: 20px;
       line-height: 1;
       display: flex;
@@ -283,10 +299,171 @@
       margin-top: 12px;
       padding: 14px;
       border-radius: 14px;
-      background: #FAF6F4;
-      color: #4A2C25;
+      background: var(--soft-reply-bg);
+      color: var(--soft-reply-text);
       font-size: 13.5px;
       line-height: 1.65;
+    }
+
+    /* Hold-to-Breathe + Fortune Blind Box Fusion */
+    .ritual-wrap {
+      perspective: 1100px;
+      height: 278px;
+      margin-top: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .ritual-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ritual-card.flipped { transform: rotateY(180deg); }
+    .ritual-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .ritual-front {
+      background: radial-gradient(circle at 50% 45%, #1E293B 0%, #0B0F1A 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .breath-halo {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 184, 140, 0.55), rgba(222, 98, 98, 0.14));
+      transform: scale(1);
+      transition: transform 0.12s linear, opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .breath-halo.outer {
+      width: 148px;
+      height: 148px;
+      opacity: 0.45;
+    }
+    .breath-btn-core {
+      position: relative;
+      z-index: 2;
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFB88C, #DE6262 65%, #9B2C2C 100%);
+      box-shadow: 0 0 28px rgba(222, 98, 98, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      transition: transform 0.2s ease;
+    }
+    .ritual-front.holding .breath-btn-core { transform: scale(1.08); }
+    .breath-progress-track {
+      position: absolute;
+      bottom: 20px;
+      left: 28px;
+      right: 28px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .breath-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FFB88C, #F59E0B);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .breath-hint {
+      position: relative;
+      z-index: 2;
+      margin-top: 16px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+    .ritual-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #FAF7F2 0%, #F1EAE0 100%);
+      color: #14171F;
+      border: 1.5px solid #E3D8C8;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .fortune-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #C85A32;
+      background: rgba(200, 90, 50, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .fortune-quote {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #14171F;
+    }
+    .fortune-act {
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #4B5563;
+      border: 1px solid #E5DFD3;
+    }
+    .fortune-foot {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .fortune-foot button {
+      flex: 1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tpl-row {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 6px;
+    }
+    .tpl-btn {
+      flex: 1;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tpl-btn.active {
+      background: var(--text);
+      color: var(--bg-app);
+      border-color: var(--text);
     }
 
     /* Calculator */
@@ -344,7 +521,7 @@
     }
     .post-body {
       font-size: 14.5px;
-      color: #242933;
+      color: var(--body-text);
       margin-bottom: 12px;
       line-height: 1.75;
       white-space: pre-line;
@@ -516,7 +693,7 @@
     .site-footer {
       margin: 18px 16px 8px;
       padding: 18px;
-      background: #fff;
+      background: var(--card);
       border-radius: 20px;
       border: 1px solid var(--border);
       text-align: center;
@@ -655,6 +832,7 @@
       <div class="header-row">
         <div class="app-title">GapShore <span>· 失业自救指南</span></div>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button class="chip-btn" id="darkModeBtn" title="切换夜间模式">🌙</button>
           <button class="chip-btn" id="reopenWelcomeBtn">初心</button>
           <button class="chip-btn" id="copySiteBtn">转发</button>
           <button class="add-btn" id="openPostSheet" title="写一句树洞或分享建议">+</button>
@@ -741,6 +919,38 @@
         <div class="section-head">
           <h2>情绪出口</h2>
           <span>你不孤单，先歇口气</span>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🫧 长按吸气 · 松手抽今日签</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500;">稳住心态 × 最小行动</span>
+          </div>
+          <div class="ritual-wrap">
+            <div class="ritual-card" id="ritualCard">
+              <div class="ritual-face ritual-front" id="breathPad">
+                <div class="breath-halo outer" id="haloOuter"></div>
+                <div class="breath-halo" id="haloInner"></div>
+                <div class="breath-btn-core">
+                  <div style="font-size:15px;font-weight:800;" id="breathCoreText">长按吸气</div>
+                  <div style="font-size:11px;opacity:0.86;margin-top:2px;" id="breathCoreSub">松手解锁今日签</div>
+                </div>
+                <div class="breath-hint" id="breathHint">按住光球慢慢吸气 2 秒，松手呼气抽签</div>
+                <div class="breath-progress-track">
+                  <div class="breath-progress-fill" id="breathFill"></div>
+                </div>
+              </div>
+              <div class="ritual-face ritual-back">
+                <span class="fortune-badge" id="fBadge">第 01 签 · 稳住节奏</span>
+                <div class="fortune-quote" id="fQuote">“别在情绪最低谷时，做任何花钱的决定。”</div>
+                <div class="fortune-act" id="fAct"><strong>今日最小行动：</strong>去楼下走 20 分钟，只看树和天空，不刷招聘软件。</div>
+                <div class="fortune-foot">
+                  <button type="button" id="retryRitualBtn" style="background:#fff;border:1px solid #D6CFC3;color:#14171F;">再呼吸重抽</button>
+                  <button type="button" id="posterFortuneBtn" style="background:#14171F;border:none;color:#fff;">🖼️ 存成海报</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -851,7 +1061,12 @@
             <span>🖼️ 生成 3:4 图文分享卡片</span>
             <span style="font-size:12px;color:var(--muted);font-weight:500;">朋友圈 / 小红书</span>
           </div>
-          <textarea id="posterText" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-app);font-size:14.5px;font-family:inherit;">每个人的人生都有空窗期。失业并不是丢掉所有一切，拥抱生活才是我们毕生的意义。</textarea>
+          <textarea id="posterText" rows="3" style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-app);color:var(--text);font-size:14.5px;font-family:inherit;">每个人的人生都有空窗期。失业并不是丢掉所有一切，拥抱生活才是我们毕生的意义。</textarea>
+          <div class="tpl-row" id="tplRow">
+            <button class="tpl-btn active" data-tpl="gradient">流动渐变</button>
+            <button class="tpl-btn" data-tpl="paper">暖纸信笺</button>
+            <button class="tpl-btn" data-tpl="bold">小红书大字报</button>
+          </div>
           <div class="theme-dots" id="themeDots">
             <button class="theme-dot grad-mood active" data-theme="0"></button>
             <button class="theme-dot grad-story" data-theme="1"></button>
@@ -1019,9 +1234,116 @@
     document.getElementById('closeTipBtn2').addEventListener('click', () => tipMask.classList.remove('open'));
     tipMask.addEventListener('click', e => { if (e.target === tipMask) tipMask.classList.remove('open'); });
 
-    // Space Switching + Scroll Morph
+    // Dark Mode Toggle (persisted)
+    const darkModeBtn = document.getElementById('darkModeBtn');
+    if (localStorage.getItem('gs_dark') === '1') {
+      document.body.classList.add('dark');
+      darkModeBtn.textContent = '☀️';
+    }
+    darkModeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      darkModeBtn.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('gs_dark', isDark ? '1' : '0');
+    });
+
+    // Hold-to-Breathe + Fortune Blind Box Fusion
+    const fortunes = [
+      { badge: '第 01 签 · 稳住节奏', quote: '“别在情绪最低谷时，做任何花钱的决定。”', act: '去楼下走 20 分钟，只看树和天空，不刷招聘软件。' },
+      { badge: '第 02 签 · 拥抱生活', quote: '“失业并不是丢掉所有一切，你依然拥有今天的好天气。”', act: '认真给自己做一顿热饭，或者买一杯喜欢的咖啡。' },
+      { badge: '第 03 签 · 小步行动', quote: '“行动先于完美，先投 3 家练手就赢过 90% 的内耗。”', act: '只改简历里的 1 段经历，改完就奖励自己彻底休息。' },
+      { badge: '第 04 签 · 摆脱羞耻', quote: '“裁员是商业周期的副产品，不是对你个人价值的宣判。”', act: '把手机里用不上的自动扣费会员退订掉 2 个。' },
+      { badge: '第 05 签 · 慢慢来', quote: '“我也曾空窗整整两年，最后还是一步步走了出来。”', act: '今晚 11 点半前放下手机，给自己一个踏实的好觉。' },
+      { badge: '第 06 签 · 守住本金', quote: '“在焦虑时看到的所有暴富捷径，99% 都是冲着你赔偿金来的。”', act: '打开上面的现金流计算器，把安全垫月数清清楚楚算一遍。' }
+    ];
+    let currentFortune = fortunes[0];
+    let fortuneCursor = Math.floor(Math.random() * fortunes.length);
+    const ritualCard = document.getElementById('ritualCard');
+    const breathPad = document.getElementById('breathPad');
+    const haloInner = document.getElementById('haloInner');
+    const haloOuter = document.getElementById('haloOuter');
+    const breathFill = document.getElementById('breathFill');
+    const breathCoreText = document.getElementById('breathCoreText');
+    const breathCoreSub = document.getElementById('breathCoreSub');
+    const breathHint = document.getElementById('breathHint');
+
+    let holdStart = 0;
+    let holdRaf = null;
+    let holdPct = 0;
+
+    function updateHoldVisual(pct) {
+      const s1 = 1 + pct * 0.95;
+      const s2 = 1 + pct * 1.15;
+      haloInner.style.transform = `scale(${s1.toFixed(3)})`;
+      haloOuter.style.transform = `scale(${s2.toFixed(3)})`;
+      breathFill.style.width = Math.min(100, Math.round(pct * 100)) + '%';
+    }
+
+    function startHold(e) {
+      if (ritualCard.classList.contains('flipped')) return;
+      e.preventDefault();
+      holdStart = performance.now();
+      holdPct = 0;
+      breathPad.classList.add('holding');
+      breathCoreText.textContent = '慢慢吸气...';
+      breathCoreSub.textContent = '保持按住';
+      breathHint.textContent = '感受气息沉下来，松手即可呼气抽签';
+      if (navigator.vibrate) navigator.vibrate(15);
+
+      function step(now) {
+        holdPct = Math.min(1, (now - holdStart) / 2200);
+        updateHoldVisual(holdPct);
+        if (holdPct >= 1) {
+          breathCoreText.textContent = '松手呼气';
+          breathCoreSub.textContent = '解锁今日签 ✨';
+          breathHint.textContent = '吸满啦，现在松开手指缓缓呼气';
+        } else {
+          holdRaf = requestAnimationFrame(step);
+        }
+      }
+      holdRaf = requestAnimationFrame(step);
+    }
+
+    function endHold() {
+      if (!holdStart) return;
+      cancelAnimationFrame(holdRaf);
+      const reached = holdPct;
+      holdStart = 0;
+      breathPad.classList.remove('holding');
+      updateHoldVisual(0);
+
+      if (reached >= 0.35) {
+        if (navigator.vibrate) navigator.vibrate([12, 30, 18]);
+        currentFortune = fortunes[fortuneCursor % fortunes.length];
+        fortuneCursor++;
+        document.getElementById('fBadge').textContent = currentFortune.badge;
+        document.getElementById('fQuote').textContent = currentFortune.quote;
+        document.getElementById('fAct').innerHTML = '<strong>今日最小行动：</strong>' + currentFortune.act;
+        ritualCard.classList.add('flipped');
+      } else {
+        breathCoreText.textContent = '长按吸气';
+        breathCoreSub.textContent = '再多按 1 秒哦';
+        breathHint.textContent = '慢慢长按住光球 2 秒，别着急~';
+      }
+    }
+
+    breathPad.addEventListener('pointerdown', startHold);
+    window.addEventListener('pointerup', endHold);
+    window.addEventListener('pointercancel', endHold);
+
+    document.getElementById('retryRitualBtn').addEventListener('click', () => {
+      ritualCard.classList.remove('flipped');
+      breathCoreText.textContent = '长按吸气';
+      breathCoreSub.textContent = '松手解锁今日签';
+      breathHint.textContent = '按住光球慢慢吸气 2 秒，松手呼气抽签';
+    });
+    document.getElementById('posterFortuneBtn').addEventListener('click', () => {
+      jumpToPoster(`${currentFortune.quote.replace(/[“”]/g, '')}\n\n今日小行动：${currentFortune.act}`);
+    });
+
+    // Space Switching + Scroll Morph + Swipe Auto-Sync
     const header = document.getElementById('topHeader');
     const carouselWrap = document.getElementById('carouselWrap');
+    const carouselEl = document.querySelector('.carousel');
     const spaceCards = document.querySelectorAll('.space-card');
     const orbItems = document.querySelectorAll('.orb-item');
     const panels = document.querySelectorAll('.panel');
@@ -1040,6 +1362,24 @@
       setSpace(o.dataset.space);
       window.scrollTo({ top: 150, behavior: 'smooth' });
     }));
+
+    // Auto-sync active panel when swiping carousel horizontally
+    let swipeTimer = null;
+    carouselEl.addEventListener('scroll', () => {
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => {
+        const center = carouselEl.scrollLeft + carouselEl.offsetWidth / 2;
+        let closest = null, minDist = Infinity;
+        spaceCards.forEach(c => {
+          const cCenter = c.offsetLeft + c.offsetWidth / 2;
+          const d = Math.abs(cCenter - center);
+          if (d < minDist) { minDist = d; closest = c; }
+        });
+        if (closest && !closest.classList.contains('active')) {
+          setSpace(closest.dataset.space, false);
+        }
+      }, 90);
+    }, { passive: true });
     window.addEventListener('scroll', () => {
       const scrolled = window.scrollY > 115;
       header.classList.toggle('scrolled', scrolled);
@@ -1178,24 +1518,85 @@
       });
     }
 
-    // Backend API Calls
+    // Backend API Calls (with automatic static fallback for GitHub Pages)
+    let isStaticMode = false;
+    const STATIC_FALLBACK = {
+      stats: { visits: 128, totalHugs: 128, guideCount: 4, ventCount: 2 },
+      settings: {
+        contactEmail: 'hello@gapshore.me',
+        contactXhs: '小红书搜索：GapShore失业自救指南',
+        contactWechat: '公众号：GapShore',
+        tipNote: '完全随缘，如果这里曾让你稍微安心一点，欢迎请我喝杯美式，帮我一起续费这台香港/日本小服务器。',
+        tipQrImage: ''
+      },
+      vents: [
+        { id: 1, type: 'vent', author: '离职第 5 天', timeLabel: '18 分钟前', content: '刚才一个人去公园坐了两个小时，发现原来周三下午的阳光这么好看。虽然还是有点焦虑，但没前两天那么窒息了。', image_url: '', reactions: 46 },
+        { id: 2, type: 'vent', author: '上海 · 前产品', timeLabel: '1 小时前', content: '忍住没当场签自愿离职，今天终于谈下了 N+1。谢谢之前看到的大实话，真的别为了面子丢了钱。', image_url: '', reactions: 82 }
+      ],
+      guides: [
+        { id: 101, type: 'guide', tag: '避坑', author: '过来人阿哲', content: '千万别在刚被裁的第一个月去加盟奶茶/轻资产创业，也别买几千块的“AI 转型保就业课”，焦虑时花出去的钱 99% 是学费。', image_url: '', reactions: 94 },
+        { id: 102, type: 'guide', tag: '赔偿', author: 'HR 朋友提醒', content: '离职证明一定核对是否写了“非因本人意愿中断就业”或“协商一致解除”，少这几个字可能领不到失业金和免费代缴医保。', image_url: '', reactions: 71 },
+        { id: 103, type: 'guide', tag: '心态', author: '空窗 4 个月上岸', content: '不要 24 小时挂在招聘软件上！每天只固定上午 9:30-11:30 投简历和复盘，下午把手机放一边去运动，状态会好十倍。', image_url: '', reactions: 63 },
+        { id: 104, type: 'guide', tag: '上岸', author: '广州前端', content: '先投 5 家不那么心仪的公司练手面试，把简历卡点暴露出来改两版，再投真正想去的公司，命中率翻倍。', image_url: '', reactions: 55 }
+      ],
+      stories: [
+        {
+          id: 1, day_label: '2013 · 序章：误打误撞的旅游规划', title: '第一志愿化学，服从调剂进了第三产业',
+          body: '当初报这个专业原因很简单：第一志愿填的是化学，勾选了服从调剂，机缘巧合就读了文理兼收的「旅游规划」。从就业来看其实并不乐观，毕业后大多数同学进了酒店、旅行社、少量考研去设计院，或者其他服务行业。\n\n但拉长时间线、撇开就业来讲，这个专业在大学里其实挺不错的。本科阶段大部分专业学到的东西都太浅太泛，而旅游专业有一个天然的 Bug——实习特别多，地点基本都是全国各大景区以及国内外五星级酒店。和现在的大学生一样，大家都喜欢趁机到各地去玩。',
+          quote: '拉长时间线回头看，很多当年觉得走偏的路，后来都成了你跨界转型的底色。', hero_image: '', hero_caption: '', images: [], grid_cols: 2
+        },
+        {
+          id: 2, day_label: '2013 暑期 · 西安三桥酒厂 & 第一台小米 2S', title: '月薪 1500 切包装盒，攒出当年的「性价比之王」',
+          body: '插一段回忆：高考结束暑期兼职两个月，在西安三桥一家酒厂用机器切酒包装盒，月薪 1500。调试机器的南方大哥（算是副厂长）人特别好，月薪 8000 多，对当时的我真的很震惊 🤯。他劝我上大学报相关专业，说毕业薪水很高。可惜那时候我对社会分工和经济运转的认识相当浅薄，根本没 get 到他的好意。\n\n暑期结束到手 2800 多块，第一件事就是买手机——小米 2S，当年的性价比之王。那时雷总正搞饥饿营销，线上根本抢不到。我姐在西安建筑科技大学旁边的东鑫科贸卖 PSP 游戏机和卡带，就托人帮我买了一台，1999 加价 50。当年小米 2S 的配置，在学校里直接碾压同期一众机型。',
+          quote: '年轻时对社会和经济运转一无所知很正常，重要的是后来每次跌倒，你都愿意重新看清世界。',
+          hero_image: 'assets/story/story_05.png', hero_caption: '当年主角：小米 2S（1999 + 50 托人拿下）',
+          images: [
+            { url: 'assets/story/story_01.png', caption: '同期对比 · 华为 C8815' },
+            { url: 'assets/story/story_02.png', caption: '同期对比 · 三星 S7562' },
+            { url: 'assets/story/story_03.png', caption: '同期对比 · 联想 A820' },
+            { url: 'assets/story/story_04.png', caption: '同期对比 · 中兴 U950' }
+          ], grid_cols: 2
+        },
+        {
+          id: 3, day_label: '2013 秋 · 大一的 QQ 空间碎片', title: '那时候微信刚兴起，大家的青春还住在 QQ 里',
+          body: '大一过得很快，时间线太长，只能翻出当年 QQ 空间找回那些重要的瞬间：\n• 在两节思修课上闷头研究《盗墓笔记》地图 😂\n• 迷上动漫《犬夜叉》，激动见证广州恒大亚冠夺冠\n• 买了一整盒「骨灰级」三国杀，宿舍里天天开局\n• 高中喜欢的人送的那盆花渐渐泛白、蔫了（可惜最后走散）\n• 手滑不小心卸载了手机 QQ，聊天记录再也找不回来',
+          quote: '翻看十年前的 QQ 空间才发现，当年以为天大的遗憾，放到更长的人生里，都只是温柔的序章。',
+          hero_image: '', hero_caption: '',
+          images: [
+            { url: 'assets/story/story_08.jpeg', caption: '盗墓笔记地图' },
+            { url: 'assets/story/story_06.jpeg', caption: '犬夜叉' },
+            { url: 'assets/story/story_07.jpeg', caption: '恒大亚冠夺冠' },
+            { url: 'assets/story/story_10.jpeg', caption: '骨灰级三国杀' },
+            { url: 'assets/story/story_09.jpeg', caption: '那盆泛白的花' },
+            { url: 'assets/story/story_11.jpeg', caption: '手滑卸载 QQ' }
+          ], grid_cols: 3
+        }
+      ]
+    };
+
     async function loadBootstrap() {
       try {
         const res = await fetch('/api/bootstrap');
+        if (!res.ok) throw new Error('static');
         const data = await res.json();
         state.stats = data.stats;
         state.vents = data.vents;
         state.guides = data.guides;
         state.stories = data.stories;
         state.settings = data.settings;
-        renderStats();
-        renderSettings();
-        renderVents();
-        renderGuides();
-        renderStories();
       } catch {
-        showToast('数据加载失败，请刷新重试');
+        isStaticMode = true;
+        state.stats = STATIC_FALLBACK.stats;
+        state.vents = JSON.parse(localStorage.getItem('gs_static_vents') || 'null') || STATIC_FALLBACK.vents;
+        state.guides = JSON.parse(localStorage.getItem('gs_static_guides') || 'null') || STATIC_FALLBACK.guides;
+        state.stories = STATIC_FALLBACK.stories;
+        state.settings = STATIC_FALLBACK.settings;
       }
+      renderStats();
+      renderSettings();
+      renderVents();
+      renderGuides();
+      renderStories();
     }
 
     window.reactPost = async (id, kind) => {
@@ -1204,14 +1605,23 @@
         return;
       }
       try {
-        const res = await fetch(`/api/posts/${id}/react`, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) return showToast(data.error || '操作失败');
+        let nextCount = 0;
+        if (isStaticMode) {
+          const list = kind === 'vent' ? state.vents : state.guides;
+          const item = list.find(x => x.id === id);
+          if (item) { item.reactions += 1; nextCount = item.reactions; }
+          localStorage.setItem(kind === 'vent' ? 'gs_static_vents' : 'gs_static_guides', JSON.stringify(list));
+        } else {
+          const res = await fetch(`/api/posts/${id}/react`, { method: 'POST' });
+          const data = await res.json();
+          if (!res.ok) return showToast(data.error || '操作失败');
+          nextCount = data.reactions;
+        }
         state.likedIds.add(id);
         localStorage.setItem('gs_liked_ids', JSON.stringify([...state.likedIds]));
         const list = kind === 'vent' ? state.vents : state.guides;
         const item = list.find(x => x.id === id);
-        if (item) item.reactions = data.reactions;
+        if (item) item.reactions = nextCount;
         if (kind === 'vent') {
           state.stats.totalHugs += 1;
           renderVents();
@@ -1268,6 +1678,7 @@
       ['#C084FC', '#7C3AED', '#3B0764']
     ];
     let themeIdx = 0;
+    let posterTpl = 'gradient';
 
     function roundRect(c, x, y, w, h, r) {
       c.beginPath();
@@ -1295,6 +1706,59 @@
     }
     function drawPoster() {
       const w = canvas.width, h = canvas.height;
+      const textVal = posterText.value.trim() || '拥抱生活，才是我们毕生的意义。';
+
+      if (posterTpl === 'paper') {
+        ctx.fillStyle = '#F7F2E9';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#DFD4C2';
+        ctx.lineWidth = 4;
+        roundRect(ctx, 48, 48, w - 96, h - 96, 28);
+        ctx.stroke();
+
+        ctx.fillStyle = posterThemes[themeIdx][1];
+        ctx.font = 'bold 28px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('GapShore · 失业自救信笺', 100, 150);
+        ctx.fillStyle = '#E5DAC8';
+        ctx.fillRect(100, 185, w - 200, 3);
+
+        ctx.fillStyle = '#1F2421';
+        ctx.font = '600 44px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        const lines = wrapText(ctx, textVal, w - 210);
+        let y = 300;
+        lines.slice(0, 9).forEach(line => { ctx.fillText(line, 100, y); y += 74; });
+
+        ctx.fillStyle = '#7A7265';
+        ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('每个人的人生都有空窗期 · GapShore', 100, h - 120);
+        return;
+      }
+
+      if (posterTpl === 'bold') {
+        ctx.fillStyle = '#13161C';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = posterThemes[themeIdx][1];
+        roundRect(ctx, 80, 110, 290, 56, 28);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('GapShore 大实话', 118, 148);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 58px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        const lines = wrapText(ctx, textVal, w - 170);
+        let y = 290;
+        lines.slice(0, 7).forEach(line => { ctx.fillText(line, 84, y); y += 92; });
+
+        ctx.fillStyle = posterThemes[themeIdx][0];
+        ctx.fillRect(84, h - 220, 120, 8);
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('GapShore · 失业自救指南 · 稳住心态，立刻行动', 84, h - 140);
+        return;
+      }
+
+      // Default: Fluid Gradient
       const g = ctx.createLinearGradient(0, 0, w, h);
       g.addColorStop(0, posterThemes[themeIdx][0]);
       g.addColorStop(0.55, posterThemes[themeIdx][1]);
@@ -1316,13 +1780,21 @@
       ctx.fillText('“', 115, 345);
       ctx.fillStyle = '#14171F';
       ctx.font = '600 44px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      const lines = wrapText(ctx, posterText.value.trim() || '拥抱生活，才是我们毕生的意义。', w - 260);
+      const lines = wrapText(ctx, textVal, w - 260);
       let y = 390;
       lines.slice(0, 8).forEach(line => { ctx.fillText(line, 126, y); y += 70; });
       ctx.fillStyle = '#6B7280';
       ctx.font = '500 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.fillText('GapShore · 从空窗到上岸 · 长按保存分享', 126, h - 190);
     }
+    document.querySelectorAll('#tplRow .tpl-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#tplRow .tpl-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        posterTpl = b.dataset.tpl;
+        drawPoster();
+      });
+    });
     document.querySelectorAll('#themeDots .theme-dot').forEach(d => {
       d.addEventListener('click', () => {
         document.querySelectorAll('#themeDots .theme-dot').forEach(x => x.classList.remove('active'));
@@ -1419,27 +1891,43 @@
       submitBtn.disabled = true;
       submitBtn.textContent = '发布中...';
       try {
-        const res = await fetch('/api/posts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        let data;
+        if (isStaticMode) {
+          data = {
+            id: Date.now(),
             type: postType.value,
             tag: postTag.value,
-            author,
-            content,
-            imageData: pendingImageData
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) return showToast(data.error || '发布失败');
+            author: author || '匿名同行者',
+            content: content || (postType.value === 'vent' ? '分享了一张此刻的照片' : '分享了一张实用配图'),
+            image_url: pendingImageData,
+            reactions: 1,
+            timeLabel: '刚刚'
+          };
+        } else {
+          const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: postType.value,
+              tag: postTag.value,
+              author,
+              content,
+              imageData: pendingImageData
+            })
+          });
+          data = await res.json();
+          if (!res.ok) return showToast(data.error || '发布失败');
+        }
         if (data.type === 'vent') {
           state.vents.unshift(data);
           state.stats.totalHugs += 1;
+          if (isStaticMode) localStorage.setItem('gs_static_vents', JSON.stringify(state.vents));
           renderVents();
           setSpace('mood');
         } else {
           state.guides.unshift(data);
           state.stats.guideCount += 1;
+          if (isStaticMode) localStorage.setItem('gs_static_guides', JSON.stringify(state.guides));
           renderGuides();
           setSpace('community');
         }
