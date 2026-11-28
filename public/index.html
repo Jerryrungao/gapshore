@@ -542,13 +542,47 @@
       color: #6D28D9;
       border: none;
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      margin-left: auto;
       white-space: nowrap;
     }
+    .swap-btn {
+      flex-shrink: 0;
+      background: var(--bg-app);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .anchor-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--bg-app);
+      cursor: pointer;
+    }
+    .anchor-row:last-child { border-bottom: none; }
+    .anchor-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: #1E4D40; }
+    .anchor-time {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1E4D40;
+      background: rgba(30, 77, 64, 0.1);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    body.dark .anchor-time { color: #6EE7B7; background: rgba(16, 185, 129, 0.16); }
+    .anchor-row.done .anchor-text { text-decoration: line-through; color: var(--muted); }
     body.dark .five-btn { background: rgba(167, 139, 250, 0.18); color: #DDD6FE; }
     .started-badge {
       display: inline-block;
@@ -1272,13 +1306,9 @@
             <span id="ticketBadge" style="font-size:12px;color:var(--muted);font-weight:600;">本周摆烂券：2 张</span>
           </div>
           <div class="battery-row" id="batteryRow">
-            <button class="bat-btn active" data-bat="full">🔋 正常版</button>
-            <button class="bat-btn" data-bat="low">🪫 保底版</button>
+            <button class="bat-btn active" data-bat="full">🔋 正常版(做3件)</button>
+            <button class="bat-btn" data-bat="low">🪫 保底版(3选1)</button>
             <button class="bat-btn" data-bat="rest">🛋️ 摆烂券</button>
-          </div>
-
-          <div style="font-size:12px;color:var(--muted);background:var(--bg-app);padding:8px 11px;border-radius:10px;margin-bottom:10px;line-height:1.55;">
-            <strong>物理锚点：</strong>求职绝不在床上进行（坐餐桌或去免费图书馆）；早上洗完脸先把手机放去另一个房间，再开始前 10 分钟。
           </div>
 
           <div class="seg-bar" id="segBar"><span></span><span></span><span></span></div>
@@ -1292,6 +1322,15 @@
               今天可以彻底躺平、吃顿热饭、关掉招聘软件。你的平稳推进记录不会中断，明天状态好点再说。
             </div>
           </div>
+        </div>
+
+        <!-- 1.5 Daily Physical Order Anchors (7:00 -> 23:00) -->
+        <div class="card">
+          <div class="card-title">
+            <span>⏰ 每日物理秩序（防昼夜颠倒）</span>
+            <span id="anchorProgress" style="font-size:12px;color:var(--muted);font-weight:600;">0 / 4</span>
+          </div>
+          <div id="anchorList"></div>
         </div>
 
         <!-- 2. 3-Stage Mainline (Anti-overload) -->
@@ -1949,19 +1988,37 @@
       });
     });
 
-    // Action Module: Battery Adaptive Tasks + 5-Min Focus + Mainline + Review
-    const BATTERY_TASKS = {
-      full: [
-        { title: '花 15 分钟把上一段经历改成「数据+结果」', sub: '不用今天改完一整份简历，只攻这 1 段（可控输入）' },
-        { title: '看 1 篇目标行业报告，记下 3 个新名词', sub: '代替“深度学习 2 小时”，5 分钟就能启动' },
-        { title: '给 1 个关系不错的前同事发微信问近况', sub: '代替“拓展人脉”，发一句问候就算赢' }
+    // Action Module: Slot Pools (Normal 3 slots with swap, Baseline 3-pick-1) + Physical Anchors
+    const NORMAL_POOLS = [
+      [
+        { slot: '外部推进', title: '给 1 个关系不错的前同事发微信问近况', sub: '代替“拓展人脉”，发一句问候就算赢' },
+        { slot: '外部推进', title: '精准投递 5 份目标岗位并做记录', sub: '只考核可控投递数，不纠结已读不回' },
+        { slot: '外部推进', title: '复盘 1 道最近卡壳的高频面试题', sub: '写下 3 句自己的大白话回答即可' }
       ],
-      low: [
-        { title: '只改简历里的 1 句话', sub: '保底版：做了就算今天不断链，拒绝破罐破摔' },
-        { title: '只投 1 份精准岗位', sub: '只考核自己可控的动作，不拿 HR 已读不回惩罚自己' },
-        { title: '下楼晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来' }
+      [
+        { slot: '自身沉淀', title: '花 15 分钟把上一段经历改成「数据+结果」', sub: '不用今天改完一整份简历，只攻这 1 段' },
+        { slot: '自身沉淀', title: '看 1 篇目标行业报告，记下 3 个新名词', sub: '代替“深度学习 2 小时”，5 分钟就能启动' },
+        { slot: '自身沉淀', title: '整理 1 个 30 秒空窗期坦诚解释话术', sub: '提前念顺 3 遍，面试不再心虚' }
+      ],
+      [
+        { slot: '空间秩序', title: '背电脑去免费图书馆或咖啡馆坐 2 小时', sub: '用外部环境代替意志力，绝不在床上求职' },
+        { slot: '空间秩序', title: '早上洗完脸把手机放去另一个房间 1 小时', sub: '给大脑留出一段不被信息流打断的安静时间' },
+        { slot: '空间秩序', title: '认真给自己做一顿热饭并收拾干净桌面', sub: '守住生活秩序，心态才不会散架' }
       ]
-    };
+    ];
+
+    const BASELINE_TASKS = [
+      { title: '只改简历里的 1 句话', sub: '保底 3 选 1：勾上任意 1 条即今日达标不断链' },
+      { title: '只投 1 份精准岗位', sub: '把成就感从“HR 回复”抢回到自己手里' },
+      { title: '下楼去公园晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来' }
+    ];
+
+    const PHYSICAL_ANCHORS = [
+      { id: 'a1', time: '07:00', title: '早起出门，去公园或附近运动 30 分钟', sub: '用晨光和出汗重启身体节律，不赖床刷手机' },
+      { id: 'a2', time: '白天', title: '刷短视频控制在 1 小时以内（设应用限额）', sub: '求职和学习绝不在床上进行，坐餐桌或去图书馆' },
+      { id: 'a3', time: '22:00', title: '准时去洗澡，给大脑发「今天下班」信号', sub: '洗完澡不再看招聘软件，彻底停止焦虑内耗' },
+      { id: 'a4', time: '23:00', title: '手机放远处充电，准时放下手机睡觉', sub: '睡个好觉，是明天还能稳住心态的最大本钱' }
+    ];
 
     const MAINLINE_STAGES = [
       {
@@ -1995,9 +2052,12 @@
       return `${d.getFullYear()}-W${wk}`;
     }
 
+    const daySeed = Math.floor(Date.now() / 86400000);
     let actionStore = JSON.parse(localStorage.getItem('gs_action_v2') || 'null') || {
       battery: 'full',
       tasks: [0, 0, 0], // 0=todo, 1=started(5min), 2=done
+      slotIdx: [daySeed % 3, (daySeed + 1) % 3, (daySeed + 2) % 3],
+      anchorsDone: {},
       weekKey: getWeekKey(),
       ticketsLeft: 2,
       restUsedToday: false,
@@ -2005,6 +2065,8 @@
       activeStage: 0,
       logs: []
     };
+    if (!Array.isArray(actionStore.slotIdx)) actionStore.slotIdx = [daySeed % 3, (daySeed + 1) % 3, (daySeed + 2) % 3];
+    if (!actionStore.anchorsDone) actionStore.anchorsDone = {};
     if (actionStore.weekKey !== getWeekKey()) {
       actionStore.weekKey = getWeekKey();
       actionStore.ticketsLeft = 2;
@@ -2012,6 +2074,11 @@
     }
     function saveActionStore() {
       localStorage.setItem('gs_action_v2', JSON.stringify(actionStore));
+    }
+
+    function getCurrentTasks() {
+      if (actionStore.battery === 'low') return BASELINE_TASKS;
+      return NORMAL_POOLS.map((pool, i) => pool[(actionStore.slotIdx[i] || 0) % pool.length]);
     }
 
     function renderTodayTasks() {
@@ -2032,27 +2099,70 @@
         return;
       }
       restBanner.classList.remove('show');
-      const defs = BATTERY_TASKS[actionStore.battery] || BATTERY_TASKS.full;
+      const defs = getCurrentTasks();
+      const isLow = actionStore.battery === 'low';
       wrap.innerHTML = defs.map((t, idx) => {
         const st = actionStore.tasks[idx] || 0;
         return `
           <div class="task-row ${st === 2 ? 'done' : ''}">
             <input type="checkbox" ${st === 2 ? 'checked' : ''} onchange="toggleActionTask(${idx}, this.checked)" />
             <span class="task-text" style="flex:1;">
-              <strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已启动 ✨</span>' : ''}<br />
+              ${t.slot ? `<span style="font-size:11px;color:#7C3AED;font-weight:700;margin-right:4px;">[${t.slot}]</span>` : ''}<strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已启动 ✨</span>' : ''}<br />
               <span style="font-size:12px;color:var(--muted);">${t.sub}</span>
             </span>
-            <button type="button" class="five-btn" onclick="openFiveMin(${idx})">5 分钟</button>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-left:6px;">
+              <button type="button" class="five-btn" onclick="openFiveMin(${idx})">5 分钟</button>
+              ${!isLow ? `<button type="button" class="swap-btn" onclick="swapSlotTask(${idx})">↻ 换一条</button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
 
       const progress = actionStore.tasks.filter(v => v >= 1).length;
-      document.querySelectorAll('#segBar span').forEach((s, i) => s.classList.toggle('done', i < progress));
-      document.querySelectorAll('#cardSegments span').forEach((s, i) => s.classList.toggle('done', i < progress));
-      document.getElementById('actionProgressLabel').textContent = `${progress} / 3 已推进`;
-      document.getElementById('cardProgressText').textContent = `${progress} / 3 已推进`;
+      if (isLow) {
+        const reached = progress >= 1;
+        document.querySelectorAll('#segBar span').forEach(s => s.classList.toggle('done', reached));
+        document.querySelectorAll('#cardSegments span').forEach(s => s.classList.toggle('done', reached));
+        document.getElementById('actionProgressLabel').textContent = reached ? '今日保底已守住 🌿' : '3 选 1 即达标';
+        document.getElementById('cardProgressText').textContent = reached ? '保底已达标 🌿' : '保底 3 选 1';
+      } else {
+        document.querySelectorAll('#segBar span').forEach((s, i) => s.classList.toggle('done', i < progress));
+        document.querySelectorAll('#cardSegments span').forEach((s, i) => s.classList.toggle('done', i < progress));
+        document.getElementById('actionProgressLabel').textContent = `${progress} / 3 已推进`;
+        document.getElementById('cardProgressText').textContent = `${progress} / 3 已推进`;
+      }
     }
+
+    window.swapSlotTask = (idx) => {
+      actionStore.slotIdx[idx] = ((actionStore.slotIdx[idx] || 0) + 1) % NORMAL_POOLS[idx].length;
+      saveActionStore();
+      renderTodayTasks();
+    };
+
+    function renderAnchors() {
+      const box = document.getElementById('anchorList');
+      let done = 0;
+      box.innerHTML = PHYSICAL_ANCHORS.map(a => {
+        const ck = !!actionStore.anchorsDone[a.id];
+        if (ck) done++;
+        return `
+          <label class="anchor-row ${ck ? 'done' : ''}">
+            <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleAnchor('${a.id}', this.checked)" />
+            <span class="anchor-text" style="flex:1;">
+              <span class="anchor-time">${a.time}</span><strong style="font-size:13.8px;">${a.title}</strong><br />
+              <span style="font-size:12px;color:var(--muted);">${a.sub}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('anchorProgress').textContent = `${done} / ${PHYSICAL_ANCHORS.length}`;
+    }
+
+    window.toggleAnchor = (id, checked) => {
+      actionStore.anchorsDone[id] = checked;
+      saveActionStore();
+      renderAnchors();
+    };
 
     window.toggleActionTask = (idx, checked) => {
       actionStore.tasks[idx] = checked ? 2 : 0;
@@ -2093,7 +2203,7 @@
     window.openFiveMin = (idx) => {
       focusIdx = idx;
       focusSec = 300;
-      const defs = BATTERY_TASKS[actionStore.battery] || BATTERY_TASKS.full;
+      const defs = getCurrentTasks();
       document.getElementById('focusTaskTitle').textContent = defs[idx].title;
       focusClock.textContent = '05:00';
       document.getElementById('focusSub').textContent = '只需要专注这 5 分钟，结束就算赢';
@@ -2217,6 +2327,7 @@
     });
 
     renderTodayTasks();
+    renderAnchors();
     renderMainline();
     renderReview();
 
