@@ -1516,7 +1516,7 @@
           <div>
             <div class="space-kicker">SPACE 02 · 情绪出口</div>
             <div class="space-name">树洞</div>
-            <div class="space-sub">长按呼吸抽签 · 匿名树洞 · 匿名长文</div>
+            <div class="space-sub">匿名倾诉 · 抱抱安慰 · 真实过程长文</div>
           </div>
           <div class="space-foot">
             <span id="hugTotalLabel">加载中...</span>
@@ -1553,46 +1553,7 @@
     <main class="content">
       <!-- SPACE 2: 树洞 -->
       <section class="panel" id="panel-mood">
-        <div class="section-head">
-          <h2>情绪出口</h2>
-          <span>你不孤单，先歇口气</span>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span style="white-space:nowrap;">🫧 长按吸气 · 抽今日签</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;">心态 × 行动</span>
-          </div>
-          <div class="ritual-wrap">
-            <div class="ritual-card" id="ritualCard">
-              <div class="ritual-face ritual-front" id="breathPad">
-                <div class="breath-orb-stage">
-                  <div class="breath-halo outer" id="haloOuter"></div>
-                  <div class="breath-halo" id="haloInner"></div>
-                  <div class="breath-btn-core">
-                    <div style="font-size:15px;font-weight:800;" id="breathCoreText">长按吸气</div>
-                    <div style="font-size:11px;opacity:0.86;margin-top:2px;" id="breathCoreSub">松手解锁今日签</div>
-                  </div>
-                </div>
-                <div class="breath-hint" id="breathHint">按住光球慢慢吸气 2 秒，松手呼气抽签</div>
-                <div class="breath-progress-track">
-                  <div class="breath-progress-fill" id="breathFill"></div>
-                </div>
-              </div>
-              <div class="ritual-face ritual-back">
-                <span class="fortune-badge" id="fBadge">第 01 签 · 稳住节奏</span>
-                <div class="fortune-quote" id="fQuote">“别在情绪最低谷时，做任何花钱的决定。”</div>
-                <div class="fortune-act" id="fAct"><strong>今日最小行动：</strong>去楼下走 20 分钟，只看树和天空，不刷招聘软件。</div>
-                <div class="fortune-foot">
-                  <button type="button" id="retryRitualBtn" style="background:#fff;border:1px solid #D6CFC3;color:#14171F;">再呼吸重抽</button>
-                  <button type="button" id="doFortuneNowBtn" style="background:#14171F;border:none;color:#fff;">⚡ 马上去做</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-tabs" id="moodSubTabs">
+        <div class="sub-tabs" id="moodSubTabs" style="margin-top:4px;">
           <button class="sub-tab active" data-sub="vent">💬 匿名树洞</button>
           <button class="sub-tab" data-sub="long">📖 匿名长文 · 过程</button>
         </div>
@@ -1692,12 +1653,13 @@
       <!-- SPACE 1: 行动（默认首页） -->
       <section class="panel active" id="panel-action">
         <div class="section-head">
-          <h2>今日行动 · 反焦虑</h2>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="actionProgressLabel">0 / 3 已完成</span>
+          <h2>今日行动</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="act-btn" id="openRitualBtn" style="font-size:12px;background:#FFF1EE;color:#C84B31;">🫧 抽今日签</button>
             <button class="act-btn" id="openLogFromActionBtn" style="font-size:12px;">+ 记投递</button>
           </div>
         </div>
+        <div style="font-size:12.5px;color:var(--muted);margin:-8px 4px 12px;" id="actionProgressLabel">0 / 3 已推进</div>
 
         <!-- Pinned Fortune Action with Photo Check-in -->
         <div id="fortuneMissionWrap"></div>
@@ -1789,6 +1751,45 @@
     <img id="uploadPreview" class="upload-preview" alt="图片预览" />
     <div id="multiThumbPreview" class="multi-thumbs" style="display:none;"></div>
     <button class="primary-btn" id="submitPost">立即发布上墙</button>
+  </div>
+
+  <!-- Ritual Modal (Hold-to-Breathe + Fortune Blind Box) -->
+  <div class="modal-mask" id="ritualMask" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-body" style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:16px;">🫧 长按吸气 · 抽今日签</strong>
+          <button class="chip-btn" id="closeRitualBtn">关闭</button>
+        </div>
+        <div class="ritual-wrap" style="margin-top:6px;">
+          <div class="ritual-card" id="ritualCard">
+            <div class="ritual-face ritual-front" id="breathPad">
+              <div class="breath-orb-stage">
+                <div class="breath-halo outer" id="haloOuter"></div>
+                <div class="breath-halo" id="haloInner"></div>
+                <div class="breath-btn-core">
+                  <div style="font-size:15px;font-weight:800;" id="breathCoreText">长按吸气</div>
+                  <div style="font-size:11px;opacity:0.86;margin-top:2px;" id="breathCoreSub">松手解锁今日签</div>
+                </div>
+              </div>
+              <div class="breath-hint" id="breathHint">按住光球慢慢吸气 2 秒，松手呼气抽签</div>
+              <div class="breath-progress-track">
+                <div class="breath-progress-fill" id="breathFill"></div>
+              </div>
+            </div>
+            <div class="ritual-face ritual-back">
+              <span class="fortune-badge" id="fBadge">第 01 签 · 稳住节奏</span>
+              <div class="fortune-quote" id="fQuote">“别在情绪最低谷时，做任何花钱的决定。”</div>
+              <div class="fortune-act" id="fAct"><strong>今日最小行动：</strong>去楼下走 20 分钟，只看树和天空，不刷招聘软件。</div>
+              <div class="fortune-foot">
+                <button type="button" id="retryRitualBtn" style="background:#fff;border:1px solid #D6CFC3;color:#14171F;">再呼吸重抽</button>
+                <button type="button" id="doFortuneNowBtn" style="background:#14171F;border:none;color:#fff;">⚡ 马上去做</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Welcome Modal: Manifesto + Mood-to-Action Chooser -->
@@ -2088,6 +2089,17 @@
       breathCoreSub.textContent = '松手解锁今日签';
       breathHint.textContent = '按住光球慢慢吸气 2 秒，松手呼气抽签';
     });
+    const ritualMask = document.getElementById('ritualMask');
+    document.getElementById('openRitualBtn').addEventListener('click', () => {
+      ritualCard.classList.remove('flipped');
+      breathCoreText.textContent = '长按吸气';
+      breathCoreSub.textContent = '松手解锁今日签';
+      breathHint.textContent = '按住光球慢慢吸气 2 秒，松手呼气抽签';
+      ritualMask.classList.add('open');
+    });
+    document.getElementById('closeRitualBtn').addEventListener('click', () => ritualMask.classList.remove('open'));
+    ritualMask.addEventListener('click', e => { if (e.target === ritualMask) ritualMask.classList.remove('open'); });
+
     document.getElementById('doFortuneNowBtn').addEventListener('click', () => {
       actionStore.fortuneMission = {
         badge: currentFortune.badge,
@@ -2099,9 +2111,9 @@
       };
       saveActionStore();
       renderFortuneMission();
+      ritualMask.classList.remove('open');
       setSpace('action');
-      window.scrollTo({ top: 150, behavior: 'smooth' });
-      showToast('已加入「今日小事」，做完直接打勾或拍照打卡 ✓');
+      showToast('已置顶到今日行动，做完直接打勾或拍照打卡 ✓');
     });
 
     // Space Switching + Scroll Morph + Swipe Auto-Sync
