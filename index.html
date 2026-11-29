@@ -782,6 +782,118 @@
       cursor: pointer;
     }
 
+    /* Motivation Redesign: 1-min mini actions, meals, close-day, echo, weekly letter */
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(180, 120, 60, 0.38);
+      background: rgba(245, 158, 11, 0.07);
+      color: #8A5A2B;
+      font-size: 11.8px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+    }
+    body.dark .mini-btn { color: #F4CFA3; border-color: rgba(242, 184, 128, 0.32); background: rgba(242, 184, 128, 0.08); }
+    .meal-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 4px 0 10px; }
+    .meal-dot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 12px 4px 10px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .meal-dot .meal-ico { font-size: 24px; filter: grayscale(0.85); opacity: 0.6; transition: all 0.18s ease; }
+    .meal-dot.on {
+      border-color: #E0A15A;
+      background: linear-gradient(160deg, #FFF6E8 0%, #FBE6C8 100%);
+      color: #7A4A1E;
+      box-shadow: 0 4px 14px rgba(224, 161, 90, 0.22);
+    }
+    body.dark .meal-dot.on { background: linear-gradient(160deg, #3A2B1D 0%, #2E2218 100%); color: #F4CFA3; border-color: #D98A3C; }
+    .meal-dot.on .meal-ico { filter: none; opacity: 1; transform: scale(1.08); }
+    .meal-note { font-size: 12.2px; color: var(--muted); line-height: 1.6; }
+    .meal-photo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 9px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .meal-photo { display: block; width: 100%; max-height: 190px; object-fit: cover; border-radius: 14px; margin-top: 10px; cursor: zoom-in; }
+    .closeday-card {
+      margin-bottom: 14px;
+      padding: 18px 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(150deg, #23302B 0%, #1B2420 100%);
+      color: #F5EFE6;
+      box-shadow: 0 8px 26px rgba(30, 77, 64, 0.22);
+      animation: closeDayIn 0.5s ease;
+    }
+    @keyframes closeDayIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .closeday-card .cd-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .closeday-card .cd-body { font-size: 13.2px; line-height: 1.7; opacity: 0.88; }
+    .closeday-card .cd-id { margin-top: 10px; font-size: 12.5px; color: #F2B880; font-weight: 700; }
+    .echo-pop {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 24px);
+      width: min(88vw, 400px);
+      padding: 13px 16px;
+      border-radius: 18px;
+      background: rgba(255, 251, 243, 0.97);
+      border: 1px solid #EBDCC7;
+      box-shadow: 0 12px 34px rgba(90, 60, 30, 0.18);
+      color: #3A2A1C;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 400;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    body.dark .echo-pop { background: rgba(39, 32, 26, 0.97); border-color: rgba(242, 184, 128, 0.25); color: #F5EFE6; }
+    .echo-pop.show { opacity: 1; transform: translate(-50%, 0); }
+    .echo-main { font-size: 14px; font-weight: 800; line-height: 1.5; }
+    .echo-sub { font-size: 12px; margin-top: 3px; color: #A0703F; font-weight: 600; }
+    body.dark .echo-sub { color: #F2B880; }
+    .letter-card {
+      position: relative;
+      margin-bottom: 14px;
+      padding: 18px 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, #FFFBF3 0%, #F6EADA 100%);
+      border: 1px solid #EBDCC7;
+      color: #3A2A1C;
+    }
+    body.dark .letter-card { background: linear-gradient(160deg, #2A221C 0%, #221C17 100%); border-color: rgba(242, 184, 128, 0.2); color: #EDE3D6; }
+    .letter-card .lt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .letter-card .lt-title { font-size: 15px; font-weight: 800; }
+    .letter-card .lt-range { font-size: 11.5px; opacity: 0.6; }
+    .letter-card .lt-body { font-size: 13.6px; line-height: 1.85; }
+    .letter-card .lt-body b { color: #B3641F; }
+    body.dark .letter-card .lt-body b { color: #F2B880; }
+    .letter-card .lt-sign { margin-top: 12px; font-size: 12.2px; opacity: 0.7; text-align: right; }
+
     /* Warm Harbor Greeting Banner + Ambient Sound */
     .harbor-banner {
       display: flex;
@@ -1932,9 +2044,11 @@
       <!-- SPACE 4 (Tab: 记录): 每日行动记录与生活秩序足迹 -->
       <section class="panel" id="panel-story">
         <div class="section-head">
-          <h2>每日行动记录</h2>
-          <span>只记录可控的正反馈</span>
+          <h2>我的生活足迹</h2>
+          <span>只记录你做到的事</span>
         </div>
+
+        <div class="letter-card" id="weeklyLetter"></div>
 
         <div class="card">
           <div class="hm-head">
@@ -1962,8 +2076,8 @@
 
         <div class="card">
           <div class="rev-grid" style="margin-bottom:0;">
-            <div class="rev-stat"><strong id="recDays">1</strong><span>累计行动天</span></div>
-            <div class="rev-stat"><strong id="recDone">0</strong><span>完成小事数</span></div>
+            <div class="rev-stat"><strong id="recDays">1</strong><span>认真生活天</span></div>
+            <div class="rev-stat"><strong id="recDone">0</strong><span>照顾自己次</span></div>
             <div class="rev-stat"><strong id="recAnchors">0</strong><span>秩序锚点次</span></div>
           </div>
         </div>
@@ -2070,6 +2184,17 @@
           </div>
         </div>
 
+        <!-- 1.2 Meals: 好好吃饭是认真生活的第一步 -->
+        <div class="card">
+          <div class="card-title">
+            <span>🍚 今天好好吃饭了吗</span>
+            <span id="mealProgress" style="font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;">0 / 3 顿</span>
+          </div>
+          <div class="meal-row" id="mealRow"></div>
+          <div class="meal-note" id="mealNote"></div>
+          <div id="mealPhotoWrap"></div>
+        </div>
+
         <!-- 1.5 Daily Physical Order Anchors (7:00 -> 23:00) -->
         <div class="card">
           <div class="card-title">
@@ -2082,6 +2207,9 @@
             <span>可选 5 天 ›</span>
           </button>
         </div>
+
+        <!-- 1.8 今日安心收工 -->
+        <div id="closeDayWrap"></div>
       </section>
     </main>
 
@@ -2359,6 +2487,7 @@
 
   <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="原图" /></div>
   <div class="toast" id="toast">提示</div>
+  <div class="echo-pop" id="echoPop" aria-live="polite"><div class="echo-main" id="echoMain"></div><div class="echo-sub" id="echoSub"></div></div>
 
   <script>
     const state = {
@@ -3234,33 +3363,33 @@
     // Action Module: Slot Pools (Normal 3 slots with swap, Baseline 3-pick-1) + Physical Anchors
     const NORMAL_POOLS = [
       [
-        { slot: '外部推进', title: '给 1 个关系不错的前同事发微信问近况', sub: '代替“拓展人脉”，发一句问候就算赢' },
-        { slot: '外部推进', title: '精准投递 5 份目标岗位并做记录', sub: '只考核可控投递数，不纠结已读不回' },
-        { slot: '外部推进', title: '复盘 1 道最近卡壳的高频面试题', sub: '写下 3 句自己的大白话回答即可' }
+        { slot: '外部推进', title: '给 1 个关系不错的前同事发微信问近况', sub: '代替“拓展人脉”，发一句问候就算赢', mini: '只打开对话框，打一句“最近好吗”' },
+        { slot: '外部推进', title: '精准投递 5 份目标岗位并做记录', sub: '只考核可控投递数，不纠结已读不回', mini: '只收藏 1 个想投的岗位' },
+        { slot: '外部推进', title: '复盘 1 道最近卡壳的高频面试题', sub: '写下 3 句自己的大白话回答即可', mini: '只把这道题抄进备忘录' }
       ],
       [
-        { slot: '自身沉淀', title: '花 15 分钟把上一段经历改成「数据+结果」', sub: '不用今天改完一整份简历，只攻这 1 段' },
-        { slot: '自身沉淀', title: '看 1 篇目标行业报告，记下 3 个新名词', sub: '代替“深度学习 2 小时”，5 分钟就能启动' },
-        { slot: '自身沉淀', title: '整理 1 个 30 秒空窗期坦诚解释话术', sub: '提前念顺 3 遍，面试不再心虚' }
+        { slot: '自身沉淀', title: '花 15 分钟把上一段经历改成「数据+结果」', sub: '不用今天改完一整份简历，只攻这 1 段', mini: '只写出那段经历里的 1 个数字' },
+        { slot: '自身沉淀', title: '看 1 篇目标行业报告，记下 3 个新名词', sub: '代替“深度学习 2 小时”，5 分钟就能启动', mini: '只读报告的标题和目录' },
+        { slot: '自身沉淀', title: '整理 1 个 30 秒空窗期坦诚解释话术', sub: '提前念顺 3 遍，面试不再心虚', mini: '只写下第一句话' }
       ],
       [
-        { slot: '空间秩序', title: '背电脑去免费图书馆或咖啡馆坐 2 小时', sub: '用外部环境代替意志力，绝不在床上求职' },
-        { slot: '空间秩序', title: '早上洗完脸把手机放去另一个房间 1 小时', sub: '给大脑留出一段不被信息流打断的安静时间' },
-        { slot: '空间秩序', title: '认真给自己做一顿热饭并收拾干净桌面', sub: '守住生活秩序，心态才不会散架' }
+        { slot: '空间秩序', title: '背电脑去免费图书馆或咖啡馆坐 2 小时', sub: '用外部环境代替意志力，绝不在床上求职', mini: '只穿上鞋，走到门口' },
+        { slot: '空间秩序', title: '早上洗完脸把手机放去另一个房间 1 小时', sub: '给大脑留出一段不被信息流打断的安静时间', mini: '把手机放到另一个房间 10 分钟' },
+        { slot: '空间秩序', title: '认真给自己做一顿热饭并收拾干净桌面', sub: '守住生活秩序，心态才不会散架', mini: '只烧一壶热水' }
       ]
     ];
 
     const BASELINE_TASKS = [
-      { title: '只改简历里的 1 句话', sub: '保底 3 选 1：勾上任意 1 条即今日达标不断链' },
-      { title: '只投 1 份精准岗位', sub: '把成就感从“HR 回复”抢回到自己手里' },
-      { title: '下楼去公园晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来' }
+      { title: '只改简历里的 1 句话', sub: '保底 3 选 1：勾上任意 1 条即今日达标不断链', mini: '只打开简历文件看一眼' },
+      { title: '只投 1 份精准岗位', sub: '把成就感从“HR 回复”抢回到自己手里', mini: '只打开招聘 App 看 1 个岗位' },
+      { title: '下楼去公园晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来', mini: '只穿上鞋，下楼站 1 分钟' }
     ];
 
     const PHYSICAL_ANCHORS = [
-      { id: 'a1', time: '07:00', title: '早起出门，去公园或附近运动 30 分钟', sub: '用晨光和出汗重启身体节律，不赖床刷手机' },
-      { id: 'a2', time: '白天', title: '刷短视频控制在 1 小时以内（设应用限额）', sub: '求职和学习绝不在床上进行，坐餐桌或去图书馆' },
-      { id: 'a3', time: '22:00', title: '准时去洗澡，给大脑发「今天下班」信号', sub: '洗完澡不再看招聘软件，彻底停止焦虑内耗' },
-      { id: 'a4', time: '23:00', title: '手机放远处充电，准时放下手机睡觉', sub: '睡个好觉，是明天还能稳住心态的最大本钱' }
+      { id: 'a1', time: '07:00', title: '早起出门，去公园或附近运动 30 分钟', sub: '用晨光和出汗重启身体节律，不赖床刷手机', mini: '醒来先拉开窗帘，让光照进来' },
+      { id: 'a2', time: '白天', title: '刷短视频控制在 1 小时以内（设应用限额）', sub: '求职和学习绝不在床上进行，坐餐桌或去图书馆', mini: '现在放下手机，站起来喝半杯水' },
+      { id: 'a3', time: '22:00', title: '准时去洗澡，给大脑发「今天下班」信号', sub: '洗完澡不再看招聘软件，彻底停止焦虑内耗', mini: '先去洗把热水脸也算' },
+      { id: 'a4', time: '23:00', title: '手机放远处充电，准时放下手机睡觉', sub: '睡个好觉，是明天还能稳住心态的最大本钱', mini: '把手机放到伸手够不到的地方' }
     ];
 
     function getWeekKey() {
@@ -3295,6 +3424,163 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    // New day rollover: reset today's checks (yesterday's ticks no longer linger),
+    // and detect a "welcome back" after a gap — never shame, never show broken streaks.
+    (function rollOverDay() {
+      const todayK = getTodayDateKey();
+      if (actionStore.dayKey === todayK) return;
+      if (actionStore.dayKey) {
+        const hist = actionStore.history || {};
+        const activePast = Object.keys(hist).filter(k => k < todayK && getDayScore(k) > 0).sort();
+        const last = activePast[activePast.length - 1];
+        actionStore.welcomeGap = last ? Math.round((new Date(todayK) - new Date(last)) / 86400000) : 0;
+        actionStore.tasks = [0, 0, 0];
+        actionStore.anchorsDone = {};
+        actionStore.meals = {};
+        actionStore.mealPhoto = '';
+        actionStore.restUsedToday = false;
+        actionStore.fortuneMission = null;
+        if (actionStore.battery === 'rest') actionStore.battery = 'full';
+      } else {
+        actionStore.welcomeGap = 0;
+      }
+      actionStore.dayKey = todayK;
+      localStorage.setItem('gs_action_v2', JSON.stringify(actionStore));
+    })();
+
+    // Warm echo: immediate, identity-based feedback right after each small action
+    const ECHO_LINES = {
+      task: ['你看，你刚才又把生活往回拽了一点。', '做完一件小事，比想一百件大事都管用。', '这一步算数，今天的你没有停在原地。', '比起躺着内耗，你已经多赢了一局。', '不用做到完美，你已经在往前走了。'],
+      mini: ['开始是最难的一步，你已经迈出去了。', '只做 1 分钟也算数，身体会记得你动过。', '先动起来，剩下的交给惯性就好。', '很好，门已经推开一条缝了。'],
+      anchor: ['作息稳住了，心就不会散。', '你在亲手把生活的刻度画回来。', '这就是秩序感：一件一件，按时来。', '身体被照顾好了，心也会慢慢跟上。'],
+      meal: ['好好吃饭的人，运气都不会太差。', '一碗热饭，也是认真生活的证据。', '你值得被好好喂饱，不管有没有工作。', '吃饱了，再难的事也能慢慢扛。'],
+      mission: ['今天的签，你兑现了。', '你又给自己攒下了一份“我能行”的证据。']
+    };
+    const IDENTITY_LINES = ['—— 你是一个会好好照顾自己的人', '—— 你正在一点点把自己养回来', '—— 你在认真对待自己的生活', '—— 慢一点没关系，你一直在往前走'];
+    let echoTimer = null;
+    function warmEcho(kind) {
+      const pool = ECHO_LINES[kind] || ECHO_LINES.task;
+      const pop = document.getElementById('echoPop');
+      if (!pop) return;
+      document.getElementById('echoMain').textContent = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('echoSub').textContent = IDENTITY_LINES[Math.floor(Math.random() * IDENTITY_LINES.length)];
+      pop.classList.add('show');
+      if (navigator.vibrate) navigator.vibrate(18);
+      clearTimeout(echoTimer);
+      echoTimer = setTimeout(() => pop.classList.remove('show'), 2800);
+    }
+
+    // Meals: 好好吃饭 as a first-class daily anchor
+    const MEALS = [
+      { id: 'b', label: '早餐', icon: '🥣' },
+      { id: 'l', label: '午饭', icon: '🍚' },
+      { id: 'd', label: '晚饭', icon: '🍜' }
+    ];
+    const LIFE_QUOTES = [
+      '人一生大约要吃 8 万多顿饭，别让今天这一顿也在内耗里糊弄过去。',
+      '工作只是人生的一段，身体和心情才是陪你走到最后的那个人。',
+      '从人生的长度看，这段空窗期很短；但你怎么对待自己，会影响很久。',
+      '不评价吃得好不好，一碗热汤面，也是认真生活的证据。',
+      '先把自己喂饱、睡好，其余的事，都可以慢慢来。'
+    ];
+    function getMealCount() {
+      const m = actionStore.meals || {};
+      return MEALS.filter(x => m[x.id]).length;
+    }
+    function renderMeals() {
+      const row = document.getElementById('mealRow');
+      if (!row) return;
+      const m = actionStore.meals || {};
+      row.innerHTML = MEALS.map(x => `
+        <button type="button" class="meal-dot ${m[x.id] ? 'on' : ''}" onclick="toggleMeal('${x.id}')">
+          <span class="meal-ico">${x.icon}</span>
+          <span>${x.label}${m[x.id] ? ' ✓' : ''}</span>
+        </button>
+      `).join('');
+      const cnt = getMealCount();
+      document.getElementById('mealProgress').textContent = `${cnt} / 3 顿`;
+      const dayIdx = Math.floor(Date.now() / 86400000) % LIFE_QUOTES.length;
+      document.getElementById('mealNote').textContent = cnt === 3
+        ? '三顿都好好吃了。你把自己照顾得很好 🌿'
+        : LIFE_QUOTES[dayIdx];
+      const photo = actionStore.mealPhoto;
+      document.getElementById('mealPhotoWrap').innerHTML = `
+        <label class="meal-photo-btn">📷 ${photo ? '换一张饭照' : '拍下这顿饭（可选）'}
+          <input type="file" accept="image/*" style="display:none;" onchange="handleMealPhoto(event)" />
+        </label>
+        ${photo ? `<img src="${photo}" class="meal-photo" onclick="openLightbox(this.src)" alt="今天的饭" />` : ''}
+      `;
+    }
+    window.toggleMeal = (id) => {
+      if (!actionStore.meals) actionStore.meals = {};
+      actionStore.meals[id] = !actionStore.meals[id];
+      saveActionStore();
+      renderMeals();
+      if (actionStore.meals[id]) warmEcho('meal');
+    };
+    window.handleMealPhoto = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      actionStore.mealPhoto = await compressImgFile(file, 720);
+      saveActionStore();
+      renderMeals();
+      warmEcho('meal');
+    };
+
+    // Close-day ritual: once today's minimum is done, explicitly permit rest
+    function renderCloseDay() {
+      const wrap = document.getElementById('closeDayWrap');
+      if (!wrap) return;
+      const progress = actionStore.tasks.filter(v => v >= 1).length;
+      const isRest = actionStore.battery === 'rest';
+      const reached = isRest || (actionStore.battery === 'low' ? progress >= 1 : progress >= 3);
+      if (!reached) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = isRest
+        ? `<div class="closeday-card"><div class="cd-title">🌿 今天就好好休息吧</div><div class="cd-body">休息不是偷懒，是在给明天充电。关掉招聘软件，吃顿热饭，早点睡。</div><div class="cd-id">—— 会休息的人，才走得远</div></div>`
+        : `<div class="closeday-card"><div class="cd-title">🌙 今天可以安心收工了</div><div class="cd-body">今天该做的你已经做到了。接下来不用再刷招聘软件，也不用自责，理直气壮地休息吧。</div><div class="cd-id">—— 你是一个会好好照顾自己的人</div></div>`;
+    }
+
+    // Weekly harbor letter: turn controllable progress into a letter of evidence
+    function renderWeeklyLetter() {
+      const box = document.getElementById('weeklyLetter');
+      if (!box) return;
+      const hist = actionStore.history || {};
+      const today = new Date();
+      let active = 0, tasks = 0, anchors = 0, meals = 0, missions = 0, rest = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const rec = hist[k];
+        if (!rec) continue;
+        if (getDayScore(k) > 0) active++;
+        tasks += (rec.tasks || []).length;
+        anchors += (rec.anchors || []).length;
+        meals += rec.meals || 0;
+        if (rec.mission && rec.mission.done) missions++;
+        if (rec.battery === 'rest') rest++;
+      }
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+      const range = `${start.getMonth() + 1}/${start.getDate()} – ${today.getMonth() + 1}/${today.getDate()}`;
+      const parts = [];
+      if (meals) parts.push(`好好吃了 <b>${meals}</b> 顿饭`);
+      if (anchors) parts.push(`守住了 <b>${anchors}</b> 次作息锚点`);
+      if (tasks) parts.push(`完成了 <b>${tasks}</b> 件照顾自己的小事`);
+      if (missions) parts.push(`兑现了 <b>${missions}</b> 张今日签`);
+      let body;
+      if (!active) {
+        body = '这周还没有留下记录，也没关系。港湾不记旷课，你随时回来，随时都可以重新开始。<br/>今天就先从吃一顿热饭开始吧。';
+      } else {
+        body = `这 7 天里，你有 <b>${active}</b> 天认真照顾了自己${parts.length ? '：' + parts.join('，') : ''}。`;
+        if (rest) body += `<br/>你也允许自己安心休整了 <b>${rest}</b> 天，这同样重要。`;
+        body += '<br/>求职的结果还没来没关系——你没有停在原地，你在一点点把自己养回来。';
+      }
+      box.innerHTML = `
+        <div class="lt-head"><span class="lt-title">✉️ 本周港湾小信</span><span class="lt-range">${range}</span></div>
+        <div class="lt-body">${body}</div>
+        <div class="lt-sign">—— 港湾里的灯，一直为你亮着</div>
+      `;
+    }
+
     function snapshotTodayHistory() {
       if (!actionStore.history) actionStore.history = {};
       const todayKey = getTodayDateKey();
@@ -3310,6 +3596,8 @@
         battery: actionStore.battery,
         tasks: doneTasks,
         anchors: doneAnchors,
+        meals: getMealCount(),
+        mealPhoto: actionStore.mealPhoto || '',
         mission: actionStore.fortuneMission ? {
           badge: actionStore.fortuneMission.badge,
           act: actionStore.fortuneMission.act,
@@ -3372,8 +3660,12 @@
                ${rec.anchors.map(a => `<span class="tag">⏰ ${escapeHtml(a.slice(0, 14))}</span>`).join('')}
              </div>`
           : '';
-        const emptyHint = (!m && !(rec.tasks && rec.tasks.length) && !(rec.anchors && rec.anchors.length) && rec.battery !== 'rest')
-          ? `<div style="font-size:13px;color:var(--muted);">今日已打开记录，去「行动」打勾 1 件小事吧 🌿</div>`
+        const mealsHtml = rec.meals
+          ? `<div style="margin-top:6px;"><span class="tag">🍚 好好吃了 ${rec.meals} 顿饭</span></div>
+             ${rec.mealPhoto ? `<img src="${rec.mealPhoto}" class="fm-photo" style="max-height:160px;margin-top:8px;" onclick="openLightbox(this.src)" alt="饭照" />` : ''}`
+          : '';
+        const emptyHint = (!m && !(rec.tasks && rec.tasks.length) && !(rec.anchors && rec.anchors.length) && !rec.meals && rec.battery !== 'rest')
+          ? `<div style="font-size:13px;color:var(--muted);">今天还没留下足迹，先去吃一顿热饭吧 🌿</div>`
           : '';
         const restHint = rec.battery === 'rest'
           ? `<div style="font-size:13px;color:#0D9488;font-weight:600;">🌿 今日使用了合法摆烂券，安心休整充电</div>`
@@ -3386,11 +3678,13 @@
             ${missionHtml}
             ${tasksHtml}
             ${anchorsHtml}
+            ${mealsHtml}
             ${emptyHint}
           </div>
         `;
       }).join('');
       renderHeatmap();
+      renderWeeklyLetter();
     }
 
     let hmMode = 'daily';
@@ -3406,7 +3700,7 @@
     function getDayScore(key) {
       const rec = (actionStore.history || {})[key];
       if (!rec) return 0;
-      let score = (rec.tasks || []).length + (rec.anchors || []).length + (rec.mission && rec.mission.done ? 1 : 0);
+      let score = (rec.tasks || []).length + (rec.anchors || []).length + (rec.mission && rec.mission.done ? 1 : 0) + (rec.meals || 0);
       if (rec.battery === 'rest' && score === 0) score = 1;
       return score;
     }
@@ -3538,6 +3832,7 @@
         document.querySelectorAll('#cardSegments span').forEach(s => s.classList.add('done'));
         document.getElementById('actionProgressLabel').textContent = '今日已安心休整 🌿';
         document.getElementById('cardProgressText').textContent = '今日已休整 🌿';
+        renderCloseDay();
         return;
       }
       restBanner.classList.remove('show');
@@ -3549,8 +3844,9 @@
           <div class="task-row ${st === 2 ? 'done' : ''}">
             <input type="checkbox" ${st === 2 ? 'checked' : ''} onchange="toggleActionTask(${idx}, this.checked)" />
             <span class="task-text" style="flex:1;">
-              ${t.slot ? `<span style="font-size:11px;color:#7C3AED;font-weight:700;margin-right:4px;">[${t.slot}]</span>` : ''}<strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已启动 ✨</span>' : ''}<br />
+              ${t.slot ? `<span style="font-size:11px;color:#7C3AED;font-weight:700;margin-right:4px;">[${t.slot}]</span>` : ''}<strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已迈出第一步 ✨</span>' : ''}<br />
               <span style="font-size:12px;color:var(--muted);">${t.sub}</span>
+              ${st === 0 && t.mini ? `<br /><button type="button" class="mini-btn" onclick="doMiniTask(${idx})">🪶 不想动？只做 1 分钟：${t.mini}</button>` : ''}
             </span>
             <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-left:6px;">
               <button type="button" class="five-btn" onclick="openFiveMin(${idx})">5 分钟</button>
@@ -3565,15 +3861,29 @@
         const reached = progress >= 1;
         document.querySelectorAll('#segBar span').forEach(s => s.classList.toggle('done', reached));
         document.querySelectorAll('#cardSegments span').forEach(s => s.classList.toggle('done', reached));
-        document.getElementById('actionProgressLabel').textContent = reached ? '今日保底已守住 🌿' : '3 选 1 即达标';
-        document.getElementById('cardProgressText').textContent = reached ? '保底已达标 🌿' : '保底 3 选 1';
+        document.getElementById('actionProgressLabel').textContent = reached ? '今天，你又认真生活了一天 🌿' : '3 选 1 即可，只做最小版也算数';
+        document.getElementById('cardProgressText').textContent = reached ? '保底已守住 🌿' : '保底 3 选 1';
       } else {
         document.querySelectorAll('#segBar span').forEach((s, i) => s.classList.toggle('done', i < progress));
         document.querySelectorAll('#cardSegments span').forEach((s, i) => s.classList.toggle('done', i < progress));
-        document.getElementById('actionProgressLabel').textContent = `今天已照顾好自己 ${progress} / 3 件`;
+        document.getElementById('actionProgressLabel').textContent = progress >= 3 ? '今天，你又认真生活了一天 🌿' : `今天已照顾好自己 ${progress} / 3 件`;
         document.getElementById('cardProgressText').textContent = `已照顾好 ${progress} / 3 件`;
       }
+      renderCloseDay();
     }
+
+    window.doMiniTask = (idx) => {
+      if ((actionStore.tasks[idx] || 0) === 0) actionStore.tasks[idx] = 1;
+      saveActionStore();
+      renderTodayTasks();
+      warmEcho('mini');
+    };
+    window.doMiniAnchor = (id) => {
+      actionStore.anchorsDone[id] = true;
+      saveActionStore();
+      renderAnchors();
+      warmEcho('mini');
+    };
 
     // Warm Harbor Time-of-Day Greeting + Web Audio Ambient Sound (Rain / Fireplace / Waves)
     function renderHarborGreeting() {
@@ -3593,6 +3903,10 @@
       } else {
         titleEl.textContent = '深夜也有一盏灯';
         subEl.textContent = '还没睡吗？别一个人扛着，坐一会儿再睡。';
+      }
+      if ((actionStore.welcomeGap || 0) >= 2) {
+        titleEl.textContent = '欢迎回来，好久不见';
+        subEl.textContent = '这里不记旷课，也不算断签。从今天重新开始就好。';
       }
     }
     renderHarborGreeting();
@@ -3733,6 +4047,7 @@
             <span class="anchor-text" style="flex:1;">
               <span class="anchor-time">${a.time}</span><strong style="font-size:13.8px;">${a.title}</strong>${isCurrent ? '<span class="anchor-now">此刻</span>' : ''}<br />
               <span style="font-size:12px;color:var(--muted);">${a.sub}</span>
+              ${!ck && a.mini ? `<br /><button type="button" class="mini-btn" onclick="event.preventDefault();event.stopPropagation();doMiniAnchor('${a.id}')">🪶 最小版也算数：${a.mini}</button>` : ''}
             </span>
           </label>
         `;
@@ -3837,6 +4152,7 @@
       actionStore.anchorsDone[id] = checked;
       saveActionStore();
       renderAnchors();
+      if (checked) warmEcho('anchor');
     };
 
     // Daily Order Calendar Reminder Picker (up to 5 selectable days with ✓)
@@ -4011,7 +4327,7 @@
       actionStore.fortuneMission.done = true;
       saveActionStore();
       renderFortuneMission();
-      showToast('🎉 打卡完成！又稳稳守住了一天秩序');
+      warmEcho('mission');
     };
 
     window.handleMissionPhoto = (e) => {
@@ -4062,6 +4378,7 @@
       actionStore.tasks[idx] = checked ? 2 : 0;
       saveActionStore();
       renderTodayTasks();
+      if (checked) warmEcho('task');
     };
 
     document.querySelectorAll('#batteryRow .bat-btn').forEach(btn => {
@@ -4291,6 +4608,7 @@
     snapshotTodayHistory();
     renderFortuneMission();
     renderTodayTasks();
+    renderMeals();
     renderAnchors();
     renderDailyRecords();
     renderReview();
