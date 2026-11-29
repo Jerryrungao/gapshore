@@ -588,7 +588,7 @@
       margin-right: 6px;
     }
     body.dark .anchor-time { color: #6EE7B7; background: rgba(16, 185, 129, 0.16); }
-    .anchor-row.done .anchor-text { text-decoration: line-through; color: var(--muted); }
+    .anchor-row.done .anchor-text { opacity: 0.5; text-decoration: none; }
     .anchor-row.current {
       margin: 4px -10px;
       padding: 10px 10px;
@@ -800,47 +800,75 @@
       cursor: pointer;
     }
     body.dark .mini-btn { color: #F4CFA3; border-color: rgba(242, 184, 128, 0.32); background: rgba(242, 184, 128, 0.08); }
-    .meal-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 4px 0 10px; }
-    .meal-dot {
+    .meal-strip {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 12px 4px 10px;
-      border-radius: 16px;
+      gap: 7px;
+      margin: 6px 0 8px;
+    }
+    .meal-pill {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg-app);
       color: var(--muted);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
-    .meal-dot .meal-ico { font-size: 24px; filter: grayscale(0.85); opacity: 0.6; transition: all 0.18s ease; }
-    .meal-dot.on {
-      border-color: #E0A15A;
-      background: linear-gradient(160deg, #FFF6E8 0%, #FBE6C8 100%);
+    .meal-pill.on {
+      border-color: #D99B52;
+      background: linear-gradient(150deg, #FFF6E8 0%, #FBE6C8 100%);
       color: #7A4A1E;
-      box-shadow: 0 4px 14px rgba(224, 161, 90, 0.22);
     }
-    body.dark .meal-dot.on { background: linear-gradient(160deg, #3A2B1D 0%, #2E2218 100%); color: #F4CFA3; border-color: #D98A3C; }
-    .meal-dot.on .meal-ico { filter: none; opacity: 1; transform: scale(1.08); }
-    .meal-note { font-size: 12.2px; color: var(--muted); line-height: 1.6; }
-    .meal-photo-btn {
+    body.dark .meal-pill.on {
+      background: linear-gradient(150deg, #3A2B1D 0%, #2E2218 100%);
+      color: #F4CFA3;
+      border-color: #D98A3C;
+    }
+    .meal-cam-btn {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-app);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      margin-top: 9px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-app);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
+      justify-content: center;
+      font-size: 15px;
       cursor: pointer;
     }
-    .meal-photo { display: block; width: 100%; max-height: 190px; object-fit: cover; border-radius: 14px; margin-top: 10px; cursor: zoom-in; }
+    .rhythm-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0 6px;
+    }
+    .swap-ico-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.72;
+    }
+    .swap-ico-btn:hover { background: var(--bg-app); opacity: 1; }
+    .meal-note { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .meal-photo { display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 13px; margin-top: 8px; cursor: zoom-in; }
     .closeday-card {
       margin-bottom: 14px;
       padding: 18px 18px 16px;
@@ -1761,18 +1789,19 @@
     .pill.active { background: #0D9488; color: #fff; border-color: #0D9488; }
 
     /* Tasks & Poster */
-    .seg-bar { display: flex; gap: 6px; margin: 10px 0 16px; }
-    .seg-bar span { height: 6px; flex: 1; border-radius: 999px; background: #E5E7EB; transition: background 0.25s; }
-    .seg-bar span.done { background: #7C3AED; }
+    .seg-bar { display: flex; gap: 6px; margin: 10px 0 14px; }
+    .seg-bar span { height: 5px; flex: 1; border-radius: 999px; background: var(--border); transition: background 0.25s; }
+    .seg-bar span.done { background: #1E4D40; }
+    body.dark .seg-bar span.done { background: #34D399; }
     .task-row {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 13px 0;
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 0;
       border-bottom: 1px solid var(--bg-app);
       cursor: pointer;
     }
     .task-row:last-child { border-bottom: none; }
-    .task-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: #7C3AED; }
-    .task-row.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-row input { width: 19px; height: 19px; margin-top: 2px; accent-color: #1E4D40; flex-shrink: 0; }
+    .task-row.done .task-text { opacity: 0.5; text-decoration: none; }
     .poster-preview {
       width: 100%; border-radius: 16px; display: block;
       margin: 12px 0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
@@ -2184,23 +2213,20 @@
           </div>
         </div>
 
-        <!-- 1.2 Meals: 好好吃饭是认真生活的第一步 -->
+        <!-- 2. Unified Daily Life Rhythm (Meals + Sleep/Movement Anchors) -->
         <div class="card">
           <div class="card-title">
-            <span>🍚 今天好好吃饭了吗</span>
-            <span id="mealProgress" style="font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;">0 / 3 顿</span>
-          </div>
-          <div class="meal-row" id="mealRow"></div>
-          <div class="meal-note" id="mealNote"></div>
-          <div id="mealPhotoWrap"></div>
-        </div>
-
-        <!-- 1.5 Daily Physical Order Anchors (7:00 -> 23:00) -->
-        <div class="card">
-          <div class="card-title">
-            <span>⏰ 每日物理秩序（防昼夜颠倒）</span>
+            <span>🌅 今日生活节律</span>
             <span id="anchorProgress" style="font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;flex-shrink:0;">0 / 4</span>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px;">
+            <span>🍚 好好吃饭</span>
+            <span id="mealProgress">0 / 3 顿</span>
+          </div>
+          <div class="meal-strip" id="mealRow"></div>
+          <div class="meal-note" id="mealNote"></div>
+          <div id="mealPhotoWrap"></div>
+          <div class="rhythm-divider"></div>
           <div id="anchorList"></div>
           <button type="button" class="reminder-trigger" id="openReminderBtn">
             <span>🔔 同步到手机日历提醒</span>
@@ -3373,16 +3399,16 @@
         { slot: '自身沉淀', title: '整理 1 个 30 秒空窗期坦诚解释话术', sub: '提前念顺 3 遍，面试不再心虚', mini: '只写下第一句话' }
       ],
       [
-        { slot: '空间秩序', title: '背电脑去免费图书馆或咖啡馆坐 2 小时', sub: '用外部环境代替意志力，绝不在床上求职', mini: '只穿上鞋，走到门口' },
-        { slot: '空间秩序', title: '早上洗完脸把手机放去另一个房间 1 小时', sub: '给大脑留出一段不被信息流打断的安静时间', mini: '把手机放到另一个房间 10 分钟' },
-        { slot: '空间秩序', title: '认真给自己做一顿热饭并收拾干净桌面', sub: '守住生活秩序，心态才不会散架', mini: '只烧一壶热水' }
+        { slot: '空间秩序', title: '去免费图书馆或咖啡馆坐 2 小时', sub: '用外部环境代替意志力，绝不在床上求职', mini: '只装好电脑，走到门口' },
+        { slot: '空间秩序', title: '把手机放去另一个房间专注 1 小时', sub: '给大脑留出一段不被信息流打断的安静时间', mini: '把手机放到另一个房间 10 分钟' },
+        { slot: '空间秩序', title: '整理书桌与电脑桌面，清空无用标签页', sub: '眼前清爽了，脑子里的乱麻也会松开', mini: '只关掉 5 个不看的网页标签' }
       ]
     ];
 
     const BASELINE_TASKS = [
-      { title: '只改简历里的 1 句话', sub: '保底 3 选 1：勾上任意 1 条即今日达标不断链', mini: '只打开简历文件看一眼' },
-      { title: '只投 1 份精准岗位', sub: '把成就感从“HR 回复”抢回到自己手里', mini: '只打开招聘 App 看 1 个岗位' },
-      { title: '下楼去公园晒 15 分钟太阳', sub: '离开卧室和床，用物理环境把状态拉回来', mini: '只穿上鞋，下楼站 1 分钟' }
+      { title: '只改简历里的 1 句话', sub: '保底 3 选 1：勾上任意 1 条就算守住今天', mini: '只打开简历文件看一眼' },
+      { title: '只投 1 份精准岗位', sub: '把成就感从“HR 回复”抢回到自己手里', mini: '只收藏 1 个想投的岗位' },
+      { title: '收拾眼前这张桌子 3 分钟', sub: '从眼前一小块干净的地方，找回掌控感', mini: '只把桌上的空杯子和杂物拿走' }
     ];
 
     const PHYSICAL_ANCHORS = [
@@ -3491,25 +3517,25 @@
       const row = document.getElementById('mealRow');
       if (!row) return;
       const m = actionStore.meals || {};
+      const photo = actionStore.mealPhoto;
       row.innerHTML = MEALS.map(x => `
-        <button type="button" class="meal-dot ${m[x.id] ? 'on' : ''}" onclick="toggleMeal('${x.id}')">
-          <span class="meal-ico">${x.icon}</span>
-          <span>${x.label}${m[x.id] ? ' ✓' : ''}</span>
+        <button type="button" class="meal-pill ${m[x.id] ? 'on' : ''}" onclick="toggleMeal('${x.id}')">
+          <span>${x.icon}</span><span>${x.label}${m[x.id] ? ' ✓' : ''}</span>
         </button>
-      `).join('');
+      `).join('') + `
+        <label class="meal-cam-btn" title="${photo ? '换一张饭照' : '拍下这顿饭（可选）'}">📷
+          <input type="file" accept="image/*" style="display:none;" onchange="handleMealPhoto(event)" />
+        </label>
+      `;
       const cnt = getMealCount();
       document.getElementById('mealProgress').textContent = `${cnt} / 3 顿`;
       const dayIdx = Math.floor(Date.now() / 86400000) % LIFE_QUOTES.length;
       document.getElementById('mealNote').textContent = cnt === 3
-        ? '三顿都好好吃了。你把自己照顾得很好 🌿'
+        ? '三顿都好好吃了，你把自己照顾得很好 🌿'
         : LIFE_QUOTES[dayIdx];
-      const photo = actionStore.mealPhoto;
-      document.getElementById('mealPhotoWrap').innerHTML = `
-        <label class="meal-photo-btn">📷 ${photo ? '换一张饭照' : '拍下这顿饭（可选）'}
-          <input type="file" accept="image/*" style="display:none;" onchange="handleMealPhoto(event)" />
-        </label>
-        ${photo ? `<img src="${photo}" class="meal-photo" onclick="openLightbox(this.src)" alt="今天的饭" />` : ''}
-      `;
+      document.getElementById('mealPhotoWrap').innerHTML = photo
+        ? `<img src="${photo}" class="meal-photo" onclick="openLightbox(this.src)" alt="今天的饭" />`
+        : '';
     }
     window.toggleMeal = (id) => {
       if (!actionStore.meals) actionStore.meals = {};
@@ -3840,19 +3866,17 @@
       const isLow = actionStore.battery === 'low';
       wrap.innerHTML = defs.map((t, idx) => {
         const st = actionStore.tasks[idx] || 0;
+        const isDone = st === 2;
         return `
-          <div class="task-row ${st === 2 ? 'done' : ''}">
-            <input type="checkbox" ${st === 2 ? 'checked' : ''} onchange="toggleActionTask(${idx}, this.checked)" />
+          <label class="task-row ${isDone ? 'done' : ''}">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleActionTask(${idx}, this.checked)" />
             <span class="task-text" style="flex:1;">
-              ${t.slot ? `<span style="font-size:11px;color:#7C3AED;font-weight:700;margin-right:4px;">[${t.slot}]</span>` : ''}<strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已迈出第一步 ✨</span>' : ''}<br />
-              <span style="font-size:12px;color:var(--muted);">${t.sub}</span>
-              ${st === 0 && t.mini ? `<br /><button type="button" class="mini-btn" onclick="doMiniTask(${idx})">🪶 不想动？只做 1 分钟：${t.mini}</button>` : ''}
+              ${t.slot ? `<span style="font-size:11px;color:#0D9488;font-weight:700;margin-right:4px;">[${t.slot}]</span>` : ''}<strong>${t.title}</strong>${st === 1 ? '<span class="started-badge">已迈出第一步 ✨</span>' : ''}
+              ${!isDone ? `<br /><span style="font-size:12px;color:var(--muted);">${t.sub}</span>` : ''}
+              ${st === 0 && t.mini ? `<br /><button type="button" class="mini-btn" onclick="event.preventDefault();event.stopPropagation();doMiniTask(${idx})">🪶 1 分钟版：${t.mini}</button>` : ''}
             </span>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-left:6px;">
-              <button type="button" class="five-btn" onclick="openFiveMin(${idx})">5 分钟</button>
-              ${!isLow ? `<button type="button" class="swap-btn" onclick="swapSlotTask(${idx})">↻ 换一条</button>` : ''}
-            </div>
-          </div>
+            ${!isLow && !isDone ? `<button type="button" class="swap-ico-btn" title="换一条" onclick="event.preventDefault();event.stopPropagation();swapSlotTask(${idx})">↻</button>` : ''}
+          </label>
         `;
       }).join('');
 
@@ -4045,9 +4069,9 @@
           <label class="anchor-row ${ck ? 'done' : ''} ${isCurrent ? 'current' : ''}">
             <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleAnchor('${a.id}', this.checked)" />
             <span class="anchor-text" style="flex:1;">
-              <span class="anchor-time">${a.time}</span><strong style="font-size:13.8px;">${a.title}</strong>${isCurrent ? '<span class="anchor-now">此刻</span>' : ''}<br />
-              <span style="font-size:12px;color:var(--muted);">${a.sub}</span>
-              ${!ck && a.mini ? `<br /><button type="button" class="mini-btn" onclick="event.preventDefault();event.stopPropagation();doMiniAnchor('${a.id}')">🪶 最小版也算数：${a.mini}</button>` : ''}
+              <span class="anchor-time">${a.time}</span><strong style="font-size:13.5px;">${a.title}</strong>${isCurrent ? '<span class="anchor-now">此刻</span>' : ''}
+              ${!ck ? `<br /><span style="font-size:12px;color:var(--muted);">${a.sub}</span>` : ''}
+              ${!ck && a.mini ? `<br /><button type="button" class="mini-btn" onclick="event.preventDefault();event.stopPropagation();doMiniAnchor('${a.id}')">🪶 最小版：${a.mini}</button>` : ''}
             </span>
           </label>
         `;
